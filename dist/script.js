@@ -7,7 +7,7 @@ const positions=new Map(stickers.map(s=>[s,{x:0,y:0}]));
 function hideLabel(){detail.classList.remove('visible');detail.setAttribute('aria-hidden','true');if(active)active.classList.remove('active');active=null;}
 function placeLabel(s){const r=s.getBoundingClientRect();const w=detail.offsetWidth,h=detail.offsetHeight;detail.style.left=`${Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))}px`;detail.style.top=`${Math.max(12,Math.min(innerHeight-h-12,r.top>h+20?r.top-h-12:r.bottom+10))}px`;}
 function showLabel(s){if(drag?.moved)return;if(active!==s)hideLabel();active=s;detail.textContent=s.dataset.label;detail.setAttribute('aria-hidden','false');placeLabel(s);detail.classList.add('visible');}
-function applyPosition(s,x,y){const maxX=scene.clientWidth-s.offsetLeft-s.offsetWidth;const maxY=scene.clientHeight-s.offsetTop-s.offsetHeight;const p={x:Math.max(-s.offsetLeft,Math.min(maxX,x)),y:Math.max(-s.offsetTop,Math.min(maxY,y))};positions.set(s,p);s.style.setProperty('--dx',`${p.x}px`);s.style.setProperty('--dy',`${p.y}px`);}
+function applyPosition(s,x,y){const r=scene.getBoundingClientRect();const baseX=r.left+s.offsetLeft,baseY=r.top+s.offsetTop;const p={x:Math.max(8-baseX,Math.min(innerWidth-8-baseX-s.offsetWidth,x)),y:Math.max(8-baseY,Math.min(innerHeight-8-baseY-s.offsetHeight,y))};positions.set(s,p);s.style.setProperty('--dx',`${p.x}px`);s.style.setProperty('--dy',`${p.y}px`);}
 stickers.forEach(s=>{
  s.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!drag)showLabel(s)});
  s.addEventListener('focus',()=>{if(!drag)showLabel(s)});
@@ -28,5 +28,11 @@ stickers.forEach(s=>{
 document.querySelector('#reset-stickers').addEventListener('click',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px');s.style.setProperty('--rx','0deg');s.style.setProperty('--ry','0deg')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideLabel()});
 document.addEventListener('click',e=>{if(!e.target.closest('.sticker'))hideLabel()});
-addEventListener('scroll',hideLabel,{passive:true});addEventListener('resize',()=>{hideLabel();stickers.forEach(s=>{const p=positions.get(s);applyPosition(s,p.x,p.y)})});
+addEventListener('scroll',hideLabel,{passive:true});addEventListener('resize',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px')})});
 function clock(){document.querySelector('#time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())}clock();setInterval(clock,60000);document.querySelector('#year').textContent=new Date().getFullYear();
+
+// Scroll-linked blue-to-white transition; content remains readable without JavaScript.
+let scrollFrame=0;
+function updateCanvas(){const hero=document.querySelector('.hero');const raw=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight*.7)));const p=reduced.matches?(raw>.4?1:0):raw*raw*(3-2*raw);const mix=(a,b)=>Math.round(a+(b-a)*p);document.body.style.backgroundColor=`rgb(${mix(7,255)},${mix(89,255)},${mix(207,255)})`;document.documentElement.style.setProperty('--grid-opacity',1-p);document.documentElement.style.setProperty('--nav-color',`rgb(${mix(255,24)},${mix(255,34)},${mix(255,50)})`);scrollFrame=0;}
+addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateCanvas)},{passive:true});addEventListener('resize',updateCanvas);updateCanvas();
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}})},{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
