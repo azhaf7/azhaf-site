@@ -120,3 +120,15 @@ header.island,.project-page header.island{background:linear-gradient(125deg,#fff
 /* Keep the local clock at the end of the navigation pill. */
 header.island nav{margin-left:auto}header.island .island-time{margin-left:25px;margin-right:0;flex-shrink:0}
 @media(max-width:540px){header.island .island-time{margin-left:20px;margin-right:0}}
+
+/* A casually arranged collection, rather than aligned rows. */
+.project-list{grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:32px 16px 60px;align-items:start}
+.project-row{grid-column:span 4;--note-turn:-5deg;--note-offset:0px;--note-shift:0px;transform:translate(var(--note-shift),var(--note-offset)) rotate(var(--note-turn));min-height:325px}
+.project-row:nth-child(1){--note-turn:-5deg;--note-offset:9px;--note-shift:3px;z-index:2}
+.project-row:nth-child(2){--note-turn:4deg;--note-offset:55px;--note-shift:-8px;z-index:3}
+.project-row:nth-child(3){--note-turn:-3deg;--note-offset:-12px;--note-shift:0px;z-index:1}
+.project-row:nth-child(4){grid-column:2 / span 4;--note-turn:3deg;--note-offset:47px;--note-shift:-9px;z-index:4}
+.project-row:nth-child(5){grid-column:7 / span 4;--note-turn:-6deg;--note-offset:21px;--note-shift:6px;z-index:5}
+.project-row:hover,.project-row:focus-within{transform:translate(var(--note-shift),calc(var(--note-offset) - 9px)) rotate(0deg);z-index:6}
+@media(max-width:1000px){.project-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px;padding:25px 12px 65px}.project-row:nth-child(n){grid-column:auto;--note-shift:0px;--note-offset:0px;--note-turn:-3deg}.project-row:nth-child(even){--note-offset:30px;--note-turn:4deg}.project-row:nth-child(5){--note-turn:-5deg;--note-shift:18px}}
+@media(max-width:600px){.project-list{grid-template-columns:1fr;gap:31px;padding:20px 16px 35px}.project-row:nth-child(n){min-height:280px;--note-offset:0px;--note-shift:-6px;--note-turn:-3deg}.project-row:nth-child(even){--note-shift:6px;--note-turn:3deg}.project-row:nth-child(3){--note-turn:-1deg}.project-row:nth-child(5){--note-turn:-4deg}}
