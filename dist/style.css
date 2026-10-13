@@ -54,3 +54,16 @@ nav a{position:relative;transition:opacity .25s,background .25s,transform .25s}n
 .project-row{padding-top:27px;padding-bottom:27px}
 .text-link{border-bottom:0}
 header::after{display:none}
+/* Compact Dynamic Island-inspired navigation. */
+header.island,.project-page header.island{width:340px;max-width:calc(100% - 40px);height:57px;top:18px;padding:0 24px;border-radius:34px;background:linear-gradient(135deg,#14171ced,#020305f5);color:#f6f7f9;border:1px solid #ffffff25;box-shadow:inset 0 1px 0 #ffffff1f,0 8px 26px #00000024;backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);transition:width .55s cubic-bezier(.16,1,.3,1),height .55s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+header.island:hover,header.island:focus-within{width:366px;height:61px;box-shadow:inset 0 1px 0 #ffffff30,0 12px 34px #0000002c}
+header.island::before{background:linear-gradient(130deg,#ffffff07,transparent 50%);box-shadow:none}
+header.island .logo{font-size:24px;letter-spacing:-1.5px;line-height:1}header.island .logo span{font-size:8px;line-height:12px}
+header.island nav{gap:27px;font-size:12px}header.island nav a,header.island nav a:last-child{padding:8px 0;border:0;background:none;box-shadow:none;color:#d0d3d9;border-radius:0;transition:color .25s,transform .3s}header.island nav a:hover{opacity:1;color:#fff;transform:translateY(-1px)}header.island a:focus-visible{outline-color:#a3caff;outline-offset:5px}
+@media(max-width:540px){header.island,.project-page header.island{width:310px;height:53px;top:13px;padding:0 22px}header.island:hover,header.island:focus-within{width:326px;height:56px}header.island .logo{font-size:23px}header.island nav{gap:25px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){header.island{transition:none}header.island:hover,header.island:focus-within{height:57px;width:340px}}
+/* Clear glass pill with the same compact island silhouette. */
+header.island,.project-page header.island{background:linear-gradient(125deg,#ffffff35,#ffffff0e 48%,#ffffff25);color:var(--nav-color,#fff);border-color:#ffffff65;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 #ffffffb0,inset 0 -1px 0 #ffffff30,0 5px 22px #16335912}
+header.island:hover,header.island:focus-within{box-shadow:inset 0 1px 0 #ffffffcc,inset 0 -1px 0 #ffffff35,0 9px 28px #16335918}
+header.island::before{background:linear-gradient(145deg,#ffffff1c,transparent 45%,#ffffff0d)}
+header.island nav a,header.island nav a:last-child{color:inherit;opacity:.8}header.island nav a:hover{color:inherit;opacity:1}.project-page header.island{color:#182232}

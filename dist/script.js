@@ -29,7 +29,7 @@ document.querySelector('#reset-stickers').addEventListener('click',()=>{hideLabe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideLabel()});
 document.addEventListener('click',e=>{if(!e.target.closest('.sticker'))hideLabel()});
 addEventListener('scroll',hideLabel,{passive:true});addEventListener('resize',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px')})});
-function clock(){document.querySelector('#time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())}clock();setInterval(clock,60000);document.querySelector('#year').textContent=new Date().getFullYear();
+document.querySelector('#year').textContent=new Date().getFullYear();
 
 // Scroll-linked blue-to-white transition; content remains readable without JavaScript.
 let scrollFrame=0;
