@@ -49,3 +49,9 @@ document.querySelectorAll('.project-row a').forEach(link=>link.addEventListener(
 projectDialog.querySelector('.dialog-close').addEventListener('click',()=>projectDialog.close());
 projectDialog.addEventListener('click',event=>{if(event.target===projectDialog){const r=projectDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)projectDialog.close()}});
 projectDialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');projectTrigger?.focus({preventScroll:true})});
+// A single, staggered arrival; interactions always take priority over animation.
+stickers.forEach((sticker,index)=>{
+ const img=sticker.querySelector('img');
+ const settle=()=>{if(reduced.matches||scrollY>innerHeight*.4)return;const direction=index%2?1:-1;const animation=img.animate([{opacity:0,transform:`translate(${direction*22}px,-38px) rotate(${direction*7}deg) scale(.94)`},{opacity:1,transform:'translate(0,4px) rotate(0deg) scale(1.012)',offset:.76},{opacity:1,transform:'none'}],{duration:850,delay:index*65,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});sticker.addEventListener('pointerenter',()=>animation.cancel(),{once:true});sticker.addEventListener('focus',()=>animation.cancel(),{once:true});};
+ if(img.complete)settle();else img.addEventListener('load',settle,{once:true});
+});
