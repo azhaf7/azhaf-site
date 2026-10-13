@@ -67,3 +67,5 @@ header.island,.project-page header.island{background:linear-gradient(125deg,#fff
 header.island:hover,header.island:focus-within{box-shadow:inset 0 1px 0 #ffffffcc,inset 0 -1px 0 #ffffff35,0 9px 28px #16335918}
 header.island::before{background:linear-gradient(145deg,#ffffff1c,transparent 45%,#ffffff0d)}
 header.island nav a,header.island nav a:last-child{color:inherit;opacity:.8}header.island nav a:hover{color:inherit;opacity:1}.project-page header.island{color:#182232}
+header.island,.project-page header.island{width:390px;padding:0 24px}header.island:hover,header.island:focus-within{width:410px}.island-time{font-size:11px;font-variant-numeric:tabular-nums;opacity:.7;letter-spacing:.5px;margin-left:auto;margin-right:30px}.sticker{pointer-events:none}.sticker .hit-area{position:absolute;inset:0;pointer-events:auto;display:block;touch-action:none}.sticker.shape-loading{pointer-events:auto}
+@media(max-width:540px){header.island,.project-page header.island{width:350px;padding:0 20px}header.island:hover,header.island:focus-within{width:364px}.island-time{font-size:10px;margin-right:22px}header.island nav{gap:20px}}

@@ -1,0 +1,1 @@
+function updateCopenhagenTime(){const now=new Date();document.querySelectorAll('.island-time').forEach(el=>{el.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(now);el.dateTime=now.toISOString()})}updateCopenhagenTime();setInterval(updateCopenhagenTime,10000);
