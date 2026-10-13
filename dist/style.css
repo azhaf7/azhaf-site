@@ -116,3 +116,7 @@ header.island,.project-page header.island{background:linear-gradient(125deg,#fff
 @media(max-width:1000px){.project-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 25px}}
 @media(max-width:600px){.project-list{grid-template-columns:1fr;gap:30px;padding:10px 8px}.project-row{min-height:300px}.project-row h3{font-size:29px}#project-dialog{border-radius:2px}.about-sheet{padding-bottom:42px}}
 @media(prefers-reduced-motion:reduce){.project-row{transition:none}#project-dialog[open]{animation:none}}
+
+/* Keep the local clock at the end of the navigation pill. */
+header.island nav{margin-left:auto}header.island .island-time{margin-left:25px;margin-right:0;flex-shrink:0}
+@media(max-width:540px){header.island .island-time{margin-left:20px;margin-right:0}}
