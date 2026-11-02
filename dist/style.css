@@ -114,3 +114,21 @@ header.island nav{margin-left:auto}header.island .island-time{margin:0 0 0 25px;
 @media(max-width:600px){.content .editorial-about{padding:85px 0 65px}.editorial-about h2{font-size:clamp(29px,7.4vw,42px);letter-spacing:-1.2px;line-height:1.3;margin:28px 0 32px}.editorial-bio{display:block}.bio-aside{display:none}.editorial-bio p{font-size:15px;line-height:1.85}.content .editorial-education{padding:50px 0 60px}.education-spread{grid-template-columns:1fr;gap:32px;margin-top:25px}.content h2.study-years{display:flex;align-items:center;gap:15px;font-size:clamp(48px,14vw,75px);letter-spacing:-3.5px}.study-years em{padding:0;margin:0}.study-years .year-arrow{font-size:31px;align-self:center;transform:rotate(-45deg)}.study-description h3{font-size:32px;margin:16px 0}.study-description h3 br{display:none}.university-name{font-size:14px}.study-summary{font-size:13px;margin-top:19px}.content .editorial-skills{grid-template-columns:1fr;gap:25px;padding:55px 0 65px}.skills-heading h2{font-size:42px;margin:23px 0 0}.skills-heading h2 br{display:none}.type-skills{gap:27px}.type-skill-group ul{column-gap:18px}.type-skill-group li{font-size:20px}.content .editorial-contact{padding:60px 0 70px}.editorial-contact h2{font-size:clamp(56px,15vw,85px);letter-spacing:-3px;margin:25px 0 30px}.editorial-contact h2 a{gap:.15em}.editorial-contact h2 a>span:last-child{margin-left:.1em}.contact-baseline{display:block}.contact-baseline p{font-size:12px;max-width:270px}.editorial-email{font-size:16px}.editorial-socials{margin-top:28px;gap:25px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.type-skill-group li,.editorial-contact h2 a>span:last-child{transition:none}}
 .study-years .word-clip{overflow:visible;padding-right:.08em;margin-right:-.08em}
+
+/* Dyed paper folder covers, with individually sized silhouettes. */
+.folder-project{--folder-width:236px;--folder-ratio:1.3;--paper-light:#b6cde4;--paper-mid:#8fafd0;--paper-dark:#7395bd}
+.folder-project:nth-child(2){--folder-width:204px;--folder-ratio:1.18;--paper-light:#d2deeb;--paper-mid:#aec2da;--paper-dark:#8da6c5}
+.folder-project:nth-child(3){--folder-width:250px;--folder-ratio:1.45;--paper-light:#9bb9dc;--paper-mid:#759bc9;--paper-dark:#527eaf}
+.folder-project:nth-child(4){--folder-width:214px;--folder-ratio:1.26;--paper-light:#c4d6e5;--paper-mid:#a3bfD5;--paper-dark:#7c9db9}
+.folder-project:nth-child(5){--folder-width:242px;--folder-ratio:1.38;--paper-light:#abc4e0;--paper-mid:#88a8d0;--paper-dark:#678bb9}
+.folder-grid{align-items:start;row-gap:60px}
+.folder-icon{width:min(var(--folder-width),100%);height:auto;aspect-ratio:var(--folder-ratio);filter:drop-shadow(0 12px 9px #24436220)}
+.folder-back{background:linear-gradient(125deg,var(--paper-mid),var(--paper-dark));border-radius:5px;box-shadow:inset 0 1px 0 #ffffff60}
+.folder-back::before{background:linear-gradient(120deg,var(--paper-light),var(--paper-mid));width:40%;border-radius:6px 11px 0 0}
+.folder-paper{height:72%;top:17%;background:linear-gradient(120deg,#fffefa,#f1f0eb);border-radius:2px;box-shadow:0 -1px 0 #fff,0 -3px 5px #253f5915}
+.folder-front{top:26%;background:linear-gradient(165deg,var(--paper-light),var(--paper-mid) 65%,var(--paper-dark));border-radius:4px 5px 7px 7px;box-shadow:inset 0 1px 0 #ffffff80,inset 1px 0 0 #ffffff30,inset 0 -2px 1px #314e6b25,0 2px 2px #203d571a;isolation:isolate}
+.folder-front::before,.folder-back::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("assets/paper-grain.svg");background-size:160px 160px;opacity:.4;mix-blend-mode:multiply;pointer-events:none}
+.folder-front::after{content:"";position:absolute;left:2%;right:2%;bottom:8%;height:1px;background:#476b9520;box-shadow:0 1px 0 #ffffff24;pointer-events:none}
+.folder-front>span{color:#294b716b;text-shadow:0 1px 0 #ffffff45;font-size:23px}
+@media(max-width:600px){.folder-icon{width:min(calc(var(--folder-width)*.61),100%)}.folder-front>span{font-size:17px}.folder-grid{row-gap:38px}.folder-paper{padding:12px}.folder-back{top:15%}}
+@media(max-width:360px){.folder-icon{width:min(calc(var(--folder-width)*.52),100%)}}
