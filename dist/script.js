@@ -45,7 +45,7 @@ stickers.forEach(s=>{s.classList.add('shape-loading');const img=s.querySelector(
 addEventListener('resize',()=>stickers.forEach(buildStickerHitArea));
 const projectDialog=document.querySelector('#project-dialog');
 let projectTrigger=null;
-document.querySelectorAll('.folder-link').forEach(link=>link.addEventListener('click',event=>{const html=projectDetails[link.getAttribute('href')];if(!html)return;event.preventDefault();projectTrigger=link;projectDialog.querySelector('.window-title').textContent=link.querySelector('h3').textContent;document.querySelector('#dialog-content').innerHTML=html;projectDialog.showModal();document.body.classList.add('dialog-open');projectDialog.querySelector('.dialog-scroll').scrollTop=0;projectDialog.querySelector('.dialog-close').focus()}));
+document.querySelectorAll('.folder-link').forEach(link=>link.addEventListener('click',event=>{const html=projectDetails[link.getAttribute('href')];if(!html)return;event.preventDefault();projectTrigger=link;projectDialog.querySelector('.window-title').textContent=link.dataset.title||link.querySelector('h3').textContent;document.querySelector('#dialog-content').innerHTML=html;projectDialog.showModal();document.body.classList.add('dialog-open');projectDialog.querySelector('.dialog-scroll').scrollTop=0;projectDialog.querySelector('.dialog-close').focus()}));
 projectDialog.querySelector('.dialog-close').addEventListener('click',()=>projectDialog.close());
 projectDialog.addEventListener('click',event=>{if(event.target===projectDialog){const r=projectDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)projectDialog.close()}});
 projectDialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');projectTrigger?.focus({preventScroll:true})});
@@ -57,3 +57,4 @@ stickers.forEach((sticker,index)=>{
 });
 
 addEventListener("pageshow",updateCanvas);
+
