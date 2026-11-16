@@ -58,3 +58,29 @@ stickers.forEach((sticker,index)=>{
 
 addEventListener("pageshow",updateCanvas);
 
+
+// Reveal content in small groups; no hidden content or scroll interception.
+const contentMotionTargets=[...document.querySelectorAll('.about-copy > *, .minimal-copy > *, .type-skill-group, .folder-project, .contact-bottom')];
+const contentMotionObserver=new IntersectionObserver(entries=>{
+ entries.filter(entry=>entry.isIntersecting).forEach((entry,index)=>{
+  contentMotionObserver.unobserve(entry.target);
+  if(reduced.matches)return;
+  entry.target.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],{duration:720,delay:Math.min(index,3)*85,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+ });
+},{threshold:.14});
+contentMotionTargets.forEach(el=>contentMotionObserver.observe(el));
+const driftingSections=[...document.querySelectorAll('.content > section')];
+let contentMotionFrame=0;
+function updateContentMotion(){
+ contentMotionFrame=0;
+ const enabled=!reduced.matches&&innerWidth>600;
+ driftingSections.forEach(section=>{
+  const rect=section.getBoundingClientRect();
+  if(rect.bottom<0||rect.top>innerHeight)return;
+  const progress=Math.max(-1,Math.min(1,(rect.top-innerHeight*.35)/innerHeight));
+  section.style.setProperty('--section-drift',enabled?`${(progress*14).toFixed(1)}px`:'0px');
+  section.querySelectorAll('.folder-project').forEach((folder,index)=>folder.style.setProperty('--folder-drift',enabled?`${(progress*(index%2?16:-12)).toFixed(1)}px`:'0px'));
+ });
+}
+function queueContentMotion(){if(!contentMotionFrame)contentMotionFrame=requestAnimationFrame(updateContentMotion)}
+addEventListener('scroll',queueContentMotion,{passive:true});addEventListener('resize',queueContentMotion);reduced.addEventListener('change',()=>{document.querySelectorAll('.content .section, .folder-project').forEach(el=>{el.style.setProperty('--section-drift','0px');el.style.setProperty('--folder-drift','0px')});queueContentMotion()});queueContentMotion();
