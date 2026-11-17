@@ -84,3 +84,24 @@ function updateContentMotion(){
 }
 function queueContentMotion(){if(!contentMotionFrame)contentMotionFrame=requestAnimationFrame(updateContentMotion)}
 addEventListener('scroll',queueContentMotion,{passive:true});addEventListener('resize',queueContentMotion);reduced.addEventListener('change',()=>{document.querySelectorAll('.content .section, .folder-project').forEach(el=>{el.style.setProperty('--section-drift','0px');el.style.setProperty('--folder-drift','0px')});queueContentMotion()});queueContentMotion();
+
+// A section-based timeline: native scrolling, reversible progress, no scroll lock.
+const story=document.querySelector('.story');
+if(story){
+ const chapters=[...story.querySelectorAll('.story-chapter')];
+ const links=[...story.querySelectorAll('.story-nav a')];
+ let storyFrame=0;
+ function updateStory(){
+  storyFrame=0;
+  const anchor=innerHeight*.48;
+  const centers=chapters.map(chapter=>{const r=chapter.getBoundingClientRect();return r.top+r.height*.45});
+  let current=0;
+  chapters.forEach((chapter,i)=>{if(chapter.getBoundingClientRect().top<=innerHeight*.45)current=i});
+  const progress=Math.max(0,Math.min(1,(anchor-centers[0])/(centers.at(-1)-centers[0]||1)));
+  story.style.setProperty('--story-progress',progress.toFixed(4));
+  links.forEach((link,i)=>{link.classList.toggle('is-current',i===current);link.classList.toggle('is-past',i<current);if(i===current)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current')});
+  chapters.forEach(chapter=>{const r=chapter.getBoundingClientRect();const arrival=Math.max(0,Math.min(1,(innerHeight*.9-r.top)/(innerHeight*.45)));chapter.style.setProperty('--chapter-shift',reduced.matches?'0px':`${(1-arrival)*35}px`);chapter.style.setProperty('--chapter-opacity',reduced.matches?1:.35+.65*arrival)});
+ }
+ const queueStory=()=>{if(!storyFrame)storyFrame=requestAnimationFrame(updateStory)};
+ addEventListener('scroll',queueStory,{passive:true});addEventListener('resize',queueStory);addEventListener('pageshow',queueStory);reduced.addEventListener('change',queueStory);updateStory();
+}
