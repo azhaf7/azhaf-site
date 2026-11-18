@@ -288,3 +288,9 @@ footer{background:#fff;color:var(--content-muted);border:0}.content a:focus-visi
 @media(prefers-reduced-motion:reduce){.content .full-story h2,.chapter-next span{transition:none}}
 /* Offset the site's global anchor padding so each chapter starts at the viewport edge. */
 .content .full-story .full-chapter{scroll-margin-top:-105px}
+
+/* A continuous thread joins the three full-screen chapters. */
+.full-story{position:relative;isolation:isolate}.chapter-connector{position:absolute;left:calc(max(7%, (100% - 1240px)/2) - 28px);top:var(--connector-top,50svh);height:var(--connector-length,200svh);width:2px;background:#dce5f2;pointer-events:none;z-index:-1}.chapter-connector>span{display:block;width:100%;height:100%;background:var(--blue);transform:scaleY(var(--connector-progress,0));transform-origin:top}
+.full-story .chapter-heading{position:relative}.full-story .chapter-heading::before{content:'';position:absolute;left:-34px;top:calc(50% - 6px);width:14px;height:14px;border:2px solid #c4d3e8;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #fff;transition:background .35s,border-color .35s,box-shadow .35s}.full-story .chapter-reached .chapter-heading::before{background:var(--blue);border-color:var(--blue)}.full-story .chapter-current .chapter-heading::before{box-shadow:0 0 0 7px #fff,0 0 0 12px #0759cf12}.full-story .chapter-rule{display:none}
+@media(max-width:600px){.content .full-story .full-chapter{width:82%;margin-left:13%;margin-right:5%}.chapter-connector{left:calc(13% - 23px)}.full-story .chapter-heading::before{left:-29px;width:14px;height:14px}.full-story .chapter-body p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.full-story .chapter-heading::before{transition:none}}

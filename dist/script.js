@@ -92,8 +92,15 @@ if(story){
  let storyFrame=0;
  function updateStory(){
   storyFrame=0;
-  chapters.forEach(chapter=>{
+  const storyTop=story.getBoundingClientRect().top;
+  const headingCenters=chapters.map(chapter=>{const r=chapter.querySelector('.chapter-heading').getBoundingClientRect();return r.top+r.height/2});
+  const lineLength=headingCenters.at(-1)-headingCenters[0];
+  story.style.setProperty('--connector-top',`${headingCenters[0]-storyTop}px`);
+  story.style.setProperty('--connector-length',`${lineLength}px`);
+  story.style.setProperty('--connector-progress',Math.max(0,Math.min(1,(innerHeight*.5-headingCenters[0])/(lineLength||1))));
+  chapters.forEach((chapter,index)=>{
    const r=chapter.getBoundingClientRect();
+   chapter.classList.toggle('chapter-reached',headingCenters[index]<=innerHeight*.55);
    const entrance=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.65)));
    const progress=Math.max(0,Math.min(1,(innerHeight*.5-r.top)/(r.height*.65)));
    chapter.style.setProperty('--chapter-shift',reduced.matches?'0px':`${(1-entrance)*65}px`);
