@@ -92,6 +92,7 @@ if(story){
  let storyFrame=0;
  function updateStory(){
   storyFrame=0;
+  document.querySelector('.standard-nav')?.classList.toggle('nav-on-white',scrollY>innerHeight*.55);
   const storyTop=story.getBoundingClientRect().top;
   const headingCenters=chapters.map(chapter=>{const r=chapter.querySelector('.chapter-heading').getBoundingClientRect();return r.top+r.height/2});
   const lineLength=headingCenters.at(-1)-headingCenters[0];
@@ -102,9 +103,11 @@ if(story){
    const r=chapter.getBoundingClientRect();
    chapter.classList.toggle('chapter-reached',headingCenters[index]<=innerHeight*.55);
    const entrance=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.65)));
+   const departure=Math.max(0,Math.min(1,r.bottom/(innerHeight*.5)));
+   const visibility=Math.min(entrance,departure);
    const progress=Math.max(0,Math.min(1,(innerHeight*.5-r.top)/(r.height*.65)));
-   chapter.style.setProperty('--chapter-shift',reduced.matches?'0px':`${(1-entrance)*65}px`);
-   chapter.style.setProperty('--chapter-opacity',reduced.matches?1:.25+.75*entrance);
+   chapter.style.setProperty('--chapter-shift',reduced.matches?'0px':`${(1-entrance)*65-(1-departure)*35}px`);
+   chapter.style.setProperty('--chapter-opacity',reduced.matches?1:.15+.85*visibility);
    chapter.style.setProperty('--chapter-progress',progress.toFixed(4));
    chapter.classList.toggle('chapter-current',r.top<innerHeight*.5&&r.bottom>innerHeight*.5);
   });
