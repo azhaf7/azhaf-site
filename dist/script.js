@@ -115,3 +115,15 @@ if(story){
  const queueStory=()=>{if(!storyFrame)storyFrame=requestAnimationFrame(updateStory)};
  addEventListener('scroll',queueStory,{passive:true});addEventListener('resize',queueStory);addEventListener('pageshow',queueStory);reduced.addEventListener('change',queueStory);updateStory();
 }
+
+// Navigation follows reading position; hover previews the destination.
+const mainNav=document.querySelector('.standard-nav nav');
+if(mainNav){
+ const links=[...mainNav.querySelectorAll('a')];
+ const track=document.createElement('span');track.className='nav-track';track.setAttribute('aria-hidden','true');mainNav.append(track);
+ let activeLink=null,navFrame=0;
+ function moveTrack(link){mainNav.style.setProperty('--nav-visible',link?'1':'0');if(link){mainNav.style.setProperty('--nav-left',`${link.offsetLeft}px`);mainNav.style.setProperty('--nav-width',`${link.offsetWidth}px`)}}
+ function updateNav(){navFrame=0;activeLink=links.find(link=>{const section=document.querySelector(link.hash);if(!section)return false;const r=section.getBoundingClientRect();return r.top<=innerHeight*.45&&r.bottom>innerHeight*.45})||null;links.forEach(link=>{if(link===activeLink)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});moveTrack(activeLink)}
+ links.forEach(link=>{link.addEventListener('pointerenter',()=>moveTrack(link));link.addEventListener('focus',()=>moveTrack(link));link.addEventListener('blur',()=>moveTrack(activeLink))});mainNav.addEventListener('pointerleave',()=>moveTrack(activeLink));
+ const queueNav=()=>{if(!navFrame)navFrame=requestAnimationFrame(updateNav)};addEventListener('scroll',queueNav,{passive:true});addEventListener('resize',queueNav);addEventListener('pageshow',queueNav);document.fonts.ready.then(queueNav);updateNav();
+}

@@ -305,3 +305,16 @@ header.standard-nav .island-time{font-size:12px;margin:0 0 0 8px;opacity:.65;fon
 @media(max-width:700px){header.standard-nav,header.standard-nav:hover,header.standard-nav:focus-within{height:72px;padding:0 5%;gap:18px}header.standard-nav .logo{font-size:24px}header.standard-nav nav{gap:15px}header.standard-nav nav a,header.standard-nav nav a:last-child{font-size:12px}header.standard-nav .island-time{display:none}}
 @media(max-width:420px){header.standard-nav nav{gap:10px}header.standard-nav nav a,header.standard-nav nav a:last-child{font-size:11px}header.standard-nav .logo{font-size:22px}}
 @media(prefers-reduced-motion:reduce){header.standard-nav,.full-story .chapter-body,.full-story .chapter-heading{transition:none}}
+
+/* A quiet, responsive navigation track follows the current section. */
+header.standard-nav nav{position:relative;gap:32px}
+header.standard-nav nav a,header.standard-nav nav a:last-child{font-size:14px;font-weight:500;opacity:.8;transition:color .25s,opacity .25s}
+header.standard-nav nav a:hover,header.standard-nav nav a[aria-current]{opacity:1}
+header.standard-nav.nav-on-white nav a[aria-current]{color:var(--blue)}
+.nav-track{position:absolute;left:0;bottom:0;height:3px;width:var(--nav-width,0px);transform:translateX(var(--nav-left,0px));border-radius:4px;background:currentColor;opacity:var(--nav-visible,0);pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),width .45s cubic-bezier(.22,1,.36,1),opacity .25s}
+.nav-on-white .nav-track{background:var(--blue)}
+header.standard-nav .logo{transition:letter-spacing .3s}
+header.standard-nav .logo:hover{letter-spacing:-.8px}
+@media(max-width:700px){header.standard-nav nav{gap:17px}}
+@media(max-width:420px){header.standard-nav,header.standard-nav:hover,header.standard-nav:focus-within{padding:0 4%;gap:12px}header.standard-nav nav{gap:11px}header.standard-nav nav a,header.standard-nav nav a:last-child{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.nav-track,header.standard-nav .logo,header.standard-nav nav a{transition:none}}
