@@ -1,2 +1,7 @@
 .line>span,.leg-copy,.contact-links{transform:none!important;opacity:1!important}
 .work{height:auto!important}.work-stage{position:static!important;height:auto!important}.work-copy{position:static!important}.project{position:static!important;opacity:1!important;visibility:visible!important;margin-bottom:60px}.project *{transform:none!important;opacity:1!important}.work-index{display:none}
+.lens{height:auto!important}.lens~.voyage{margin-top:0!important}.lens .hero{position:relative!important}
+.lens .hero.desk{background:var(--cobalt) url(assets/still-desk.webp) 50% 100%/cover no-repeat}
+button.thing,.snap,.corner-tools,.ticket-stub,.screen,.court,.pad{display:none!important}.ticket{clip-path:none!important;transform:none!important}
+.cases,.train{display:none!important}.line{stroke-dashoffset:0!important}
+.projects{display:block!important}.work .work-index{display:none!important}.project-open{background:var(--cream)!important;color:var(--cobalt)!important}

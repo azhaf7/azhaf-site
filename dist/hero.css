@@ -221,3 +221,45 @@ header.standard-nav nav{font-family:var(--face)}header.standard-nav nav a{font-s
 .glass-icon{border:1.5px solid var(--cream);background:none;backdrop-filter:none}.glass-icon:hover{background:var(--cream);color:var(--cobalt)}
 #sticker-detail{background:var(--cream);color:var(--cobalt);border:0;box-shadow:0 10px 24px rgba(5,14,74,.35);backdrop-filter:none;text-shadow:none;font:600 16px/1 var(--face);padding:13px 20px 14px}
 @media (max-width:700px){header.standard-nav nav a{font-size:13px}}
+
+/* The hero stays pinned over the start of the crossing while it dissolves. */
+.lens{height:240vh;height:240svh;position:relative;z-index:3;pointer-events:none}
+.lens~.voyage{margin-top:-160vh;margin-top:-160svh}
+.lens .hero{position:sticky;top:0;height:100vh;height:100svh;min-height:0;overflow:clip;background:var(--cobalt);pointer-events:auto;padding-top:104px;padding-bottom:84px}
+.lens .hero .scene{width:min(1020px,96vw,calc((100svh - 188px)*1.42))}
+.finder{--deep:color-mix(in srgb,var(--cobalt) 74%,#050f45);position:absolute;z-index:4;inset:80px 26px 26px;border-radius:30px;box-shadow:0 0 0 100vmax var(--deep);pointer-events:none}
+.finder i{position:absolute;width:44px;height:44px;border:2px solid var(--cream);border-right:0;border-bottom:0;top:26px;left:26px;transform:rotate(var(--turn))}
+.finder i:nth-child(1){--turn:0deg}.finder i:nth-child(2){--turn:90deg;left:auto;right:26px}.finder i:nth-child(3){--turn:180deg;left:auto;right:26px;top:auto;bottom:26px}.finder i:nth-child(4){--turn:270deg;top:auto;bottom:26px}
+.focus{--c:var(--cream);position:absolute;z-index:3;left:0;top:0;width:var(--fw,90px);height:var(--fh,90px);transform:translate(var(--fx,0),var(--fy,0));pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.16,1,.3,1),width .5s cubic-bezier(.16,1,.3,1),height .5s cubic-bezier(.16,1,.3,1),opacity .25s;
+ background:linear-gradient(var(--c) 0 0) 0 0/20px 2px,linear-gradient(var(--c) 0 0) 0 0/2px 20px,linear-gradient(var(--c) 0 0) 100% 0/20px 2px,linear-gradient(var(--c) 0 0) 100% 0/2px 20px,linear-gradient(var(--c) 0 0) 0 100%/20px 2px,linear-gradient(var(--c) 0 0) 0 100%/2px 20px,linear-gradient(var(--c) 0 0) 100% 100%/20px 2px,linear-gradient(var(--c) 0 0) 100% 100%/2px 20px;background-repeat:no-repeat}
+.focus.locked{opacity:1}
+.hero-controls{z-index:5!important;bottom:44px!important;align-items:center}
+.shutter{width:62px;height:62px;border-radius:50%;border:2px solid var(--cream);padding:5px;background:var(--cream) content-box;cursor:pointer;transition:padding .25s}.shutter:hover{padding:8px}.shutter:active{padding:13px}
+.hero-controls .shutter+.glass-icon{position:absolute;left:calc(100% + 16px)}
+.sticker .in-colour{position:absolute;inset:0;clip-path:circle(var(--soak,0%) at var(--sx,50%) var(--sy,30%));transition:clip-path .7s cubic-bezier(.3,.6,.3,1)}
+.sticker.person:is(:hover,:focus-visible,.active,.dragging,.hello) .in-colour{--soak:110%}
+@media (max-width:700px){.finder{inset:72px 10px 10px;border-radius:22px}.finder i{width:28px;height:28px;top:16px;left:16px}.finder i:nth-child(2),.finder i:nth-child(3){left:auto;right:16px}.finder i:nth-child(3),.finder i:nth-child(4){top:auto;bottom:16px}.hero-controls{bottom:32px!important}}
+@media (prefers-reduced-motion:reduce){.lens{height:auto}.lens~.voyage{margin-top:0}.lens .hero{position:relative}.focus,.sticker .in-colour,.shutter{transition:none}}
+
+/* The desk: one engraved scene whose objects are the navigation. */
+.lens .hero.desk{padding:0;display:block}
+.desk::before,.desk::after{content:none}
+.desk canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+.things{position:absolute;inset:auto 0 40px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.thing span{display:block;white-space:nowrap;background:var(--cream);color:var(--cobalt);box-shadow:inset 0 0 0 2px var(--cobalt);border-radius:99px;font:600 16px/1 var(--face);padding:11px 18px 12px;transition:background .2s,color .2s,transform .35s cubic-bezier(.16,1,.3,1)}
+.thing:is(:hover,:focus-visible) span{background:var(--cobalt);color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+.is-live .things{inset:0;display:block;opacity:var(--labels,1)}
+.is-live .thing{position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform:translate(var(--x),var(--y));outline:0}
+.is-live .thing span{position:absolute;left:50%;top:0;transform:translate(-50%,-60%)}
+.is-live .thing:is([data-thing=photo],[data-thing=flaps]){z-index:1}
+.is-live .thing[data-thing=sketchbook] span{top:100%;transform:translate(-50%,-55%)}
+.is-live .thing:is(:hover,:focus-visible) span{transform:translate(-50%,-95%) scale(1.06)}.is-live .thing[data-thing=sketchbook]:is(:hover,:focus-visible) span{transform:translate(-50%,-30%) scale(1.06)}
+.desk[data-into] .things{opacity:0}
+section[tabindex="-1"]{outline:0}
+@media (max-width:700px){.thing span{font-size:14px;padding:9px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.thing span,.desk canvas{transition:none}}
+.no-3d .desk{background:var(--cobalt) url(assets/still-desk.webp) 50% 100%/cover no-repeat}
+@media (max-aspect-ratio:3/4){.is-live .thing[data-thing=flaps] span{top:100%;transform:translate(-50%,-45%)}.is-live .thing[data-thing=flaps]:is(:hover,:focus-visible) span{transform:translate(-50%,-25%) scale(1.06)}}
+::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:into .65s cubic-bezier(.4,0,.2,1) both}
+@keyframes into{to{opacity:0;transform:scale(1.35)}}

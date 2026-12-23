@@ -1,10 +1,10 @@
 /* Everything after the opening collage: one cobalt ink on cream paper. The hero lives in hero.css. */
 :root{--cream:#f7e8cf;--cobalt:#163ec9;--tint:#bccaf0;--face:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--glide:cubic-bezier(.16,1,.3,1);--gutter:7%}
 *{box-sizing:border-box}
-.voyage,.skills,.work,.contact,dialog,.project-body{font-family:var(--face);color:var(--cobalt);-webkit-font-smoothing:antialiased}
+.voyage,.skills,.work,.hobbies,.contact,dialog,.project-body{font-family:var(--face);color:var(--cobalt);-webkit-font-smoothing:antialiased}
 .voyage ::selection,.skills ::selection,.contact ::selection,dialog ::selection,.project-body ::selection{background:var(--cobalt);color:var(--cream)}
-:is(.voyage,.skills,.work,.contact) :is(h2,h3,p,ul){margin:0;padding:0;list-style:none}
-:is(.voyage,.skills,.work,.contact,dialog,.project-body) :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:5px}
+:is(.voyage,.skills,.work,.hobbies,.contact) :is(h2,h3,p,ul){margin:0;padding:0;list-style:none}
+:is(.voyage,.skills,.work,.hobbies,.contact,dialog,.project-body) :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:5px}
 
 /* Navigation picks up the ink of the section beneath it */
 header.standard-nav[data-over=cream]{color:var(--cobalt);--under:var(--cream)}
@@ -17,27 +17,24 @@ header.standard-nav[data-over]:not([data-over=""])::before{display:block;content
 .line+.line>span,h2 .line:nth-of-type(2)>span{transition-delay:.09s}
 :is(.seen,.on,.is-active) .line>span{transform:none}
 
-/* The tide that carries the collage off the page */
 .voyage{position:relative;z-index:1}
-.shore{position:relative;height:140px;overflow:clip;--tide:1}
-.tide{position:absolute;left:-420px;bottom:-1px;width:max(3000px,160%);height:140px;fill:var(--cream);transform:translateX(calc(var(--tide)*-220px))}
-.tide-1{opacity:.3;transform:translateX(calc(var(--tide)*160px))}.tide-2{opacity:.5;transform:translateX(calc(var(--tide)*-90px - 60px))}
 .voyage-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;background:var(--cream)}
 .voyage-stage canvas,.contact canvas,.work-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
 canvas.is-ready{opacity:1!important}
 .place{position:absolute;left:50%;top:29%;font-size:17.5vw;line-height:1;font-weight:700;letter-spacing:-.055em;white-space:nowrap;color:var(--tint);--x:calc((var(--at) - var(--p,0))*var(--speed,260)*1vw);transform:translateX(calc(-50% + var(--x)));will-change:transform}
 .place-1{--at:.06}.place-2{--at:.47;top:17%;font-size:23vw}.place-3{--at:.85}
 .legs{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
-.leg{height:180vh;height:180svh;scroll-margin-top:-110px}.leg-bridge{height:180vh;height:180svh}#education{height:200vh;height:200svh}
+.leg{height:215vh;height:215svh;scroll-margin-top:-110px}#about{scroll-margin-top:calc(-62vh - 105px);scroll-margin-top:calc(-62svh - 105px)}.leg-bridge{height:180vh;height:180svh}#education{height:200vh;height:200svh}
 .leg-copy{position:sticky;top:clamp(92px,12.5svh,130px);padding:0 var(--gutter);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 6%;align-items:start;opacity:0;transform:translateY(18px);transition:opacity .45s,transform .9s var(--glide)}
 .leg-copy.on{opacity:1;transform:none;pointer-events:auto}
 .leg h2{font-size:clamp(40px,5vw,78px);line-height:.98;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
 .leg p{font-size:clamp(16px,1.25vw,19px);line-height:1.5;max-width:46ch;text-wrap:pretty}.leg strong{font-weight:600}
+.cv-link{display:inline-block;margin-top:18px;padding:12px 21px 13px;border-radius:99px;background:var(--cobalt);color:var(--cream);font-size:16px;font-weight:600;line-height:1}.cv-link:hover{background:var(--cream);color:var(--cobalt);box-shadow:inset 0 0 0 2px var(--cobalt)}
 .leg-bridge .leg-copy{grid-template-columns:1fr;padding-left:42%}.leg .leg-aside{font-size:clamp(20px,1.9vw,29px);line-height:1.25;letter-spacing:-.02em;font-weight:500;max-width:24ch}
 
 /* Split-flap board */
 .skills{position:relative;z-index:1;background:var(--cream);padding:clamp(110px,17vh,180px) var(--gutter) clamp(120px,18vh,190px);scroll-margin-top:-20px;overflow:clip}
-.skills h2,.contact h2{font-size:clamp(46px,7.4vw,118px);line-height:.95;letter-spacing:-.055em;font-weight:600}
+.skills h2,.hobbies h2,.contact h2{font-size:clamp(46px,7.4vw,118px);line-height:.95;letter-spacing:-.055em;font-weight:600}
 .skills h2{margin-bottom:clamp(36px,5vw,72px)}
 .board-tilt{perspective:1500px;--tilt:0}
 .board{background:var(--cobalt);color:var(--cream);border-radius:14px;padding:clamp(20px,2.6vw,40px);display:grid;grid-template-columns:10fr 12fr 9fr;gap:clamp(20px,2.6vw,40px);transform-origin:50% 0;transform:rotateX(calc(var(--tilt)*-32deg)) scale(calc(1 - var(--tilt)*.06))}
@@ -70,6 +67,10 @@ canvas.is-ready{opacity:1!important}
 .work .work-index{display:flex;gap:10px 30px;flex-wrap:wrap;font-size:16px}
 .work-index a{display:block;padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .6s var(--glide)}
 .work-index a:hover,.work-index a[aria-current]{background-size:100% 2px}
+
+/* Hobbies: the four corners are in play.css */
+.hobbies{position:relative;z-index:2;background:var(--cobalt);color:var(--cream);padding:clamp(110px,17vh,170px) 0 0;scroll-margin-top:-106px;overflow:clip}.hobbies h2{padding:0 var(--gutter)}
+@media(max-width:480px){header.standard-nav .nav-hobbies{display:none}}
 
 /* The bay */
 .contact{position:relative;z-index:1;background:var(--cream);height:100vh;height:max(100svh,660px);overflow:clip;scroll-margin-top:-105px}
@@ -114,14 +115,13 @@ dialog .dialog-scroll{overflow:auto;overscroll-behavior:contain;padding:clamp(16
 
 @media(max-width:800px){
  :root{--gutter:22px}
- .leg-copy{grid-template-columns:1fr;top:84px}.leg h2{font-size:clamp(38px,11vw,60px)}.leg p{font-size:16px}
- .place{top:43%;font-size:25vw;--speed:420}.place-2{top:38%;font-size:33vw}
+ .leg-copy{grid-template-columns:1fr;top:84px}.leg h2{font-size:clamp(38px,11vw,60px)}.leg p{font-size:16px}.cv-link{margin-top:14px}
+ .place{top:46%;font-size:25vw;--speed:420}.place-2{top:38%;font-size:33vw}
  .board{grid-template-columns:1fr}.board-group{max-width:460px}
  .work-copy{padding-top:80px}.projects{align-items:end;padding-bottom:22px}.project{max-width:100%}.project h3{font-size:clamp(46px,14.5vw,88px)}.project .project-kind{margin-top:14px}.project-open{margin-top:18px}
  .work .work-index{gap:0 18px;font-size:14px}
- .contact-copy{flex-direction:column;gap:26px}.contact h2{font-size:21vw}.contact footer{padding:0 14px 16px;font-size:13px;gap:6px}.contact footer>*{padding:6px 10px 7px;white-space:nowrap}
+ .contact-copy{flex-direction:column;gap:22px}.contact-links{grid-template-columns:auto auto;gap:8px 26px}.contact-links a:first-child{grid-column:1/-1}.contact h2{font-size:21vw}.contact footer{padding:0 12px 16px;font-size:12px;gap:4px}.contact footer>*{padding:6px 8px 7px;white-space:nowrap}
  .project-flow ol{grid-template-columns:1fr;gap:14px}.project-stack dl>div,.project-story section{grid-template-columns:1fr;gap:6px}
- .shore,.tide{height:90px}
 }
 @media(prefers-reduced-motion:reduce){
  .line>span,.leg-copy,.project p,.project-open,.work-index a,.dialog-close{transition:none!important;transform:none!important}

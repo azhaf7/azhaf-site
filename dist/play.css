@@ -1,0 +1,104 @@
+/* Everything you can play with (play.js), and the page at night. */
+.thing{appearance:none;border:0;padding:0;background:none;cursor:pointer;text-align:left}
+.corner-tools button,#postcard :is(a,button){font:600 16px/1 var(--face);padding:13px 20px 14px;border:0;border-radius:99px;cursor:pointer;background:var(--cobalt);color:var(--cream);text-decoration:none;transition:background .2s,color .2s}
+:is(.corner-tools button,#postcard a,#postcard button):hover{background:var(--cream);color:var(--cobalt);box-shadow:inset 0 0 0 2px var(--cobalt)}
+:is(.thing,.snap,.court,.corner button,.ticket-stub,#postcard a,#postcard button):focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.snap{position:absolute;right:var(--gutter);bottom:34px;z-index:2;padding:0;border:0;background:none;cursor:pointer;rotate:5deg;filter:drop-shadow(0 10px 14px rgba(5,14,74,.4));transition:rotate .4s var(--glide),scale .4s var(--glide)}.snap:hover{rotate:-2deg;scale:1.07}
+.stamp{display:block;box-sizing:border-box;width:150px;height:200px;padding:13px;text-align:left;font:500 14px/1.25 var(--face);color:#163ec9;background:#f7e8cf;mask:linear-gradient(#000 0 0) 50%/calc(100% - 8px) calc(100% - 8px) no-repeat,radial-gradient(circle,#0000 3.4px,#000 3.9px) -5px -5px/10px 10px;mask-composite:add}
+.snap .stamp canvas{position:static;display:block;opacity:1;width:100%;height:127px;margin-bottom:8px}.stamp b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}
+.snap::after{content:"";position:absolute;inset:-14% 12% 34% -26%;border-radius:50%;opacity:0;pointer-events:none;background:repeating-radial-gradient(circle closest-side,#0000 0 58%,#0a1550 59% 63%,#0000 64% 92%,#0a1550 93% 98%,#0000 99%)}
+.posted{animation:thump .6s}.posted::after{animation:mark .6s both}@keyframes thump{30%{scale:1}42%{scale:.9;rotate:9deg}60%{scale:1.02}}@keyframes mark{0%{opacity:0;transform:scale(2.4) rotate(-30deg)}40%,100%{opacity:.9;transform:rotate(-12deg)}}
+.no-3d .snap{display:none}
+
+#postcard{margin:auto;width:min(900px,calc(100vw - 32px));height:fit-content;max-height:none;padding:0;background:none;overflow:visible}
+#postcard[open]{display:grid;gap:18px;animation:post .7s var(--glide)}
+#postcard img{display:block;width:100%;height:auto;box-shadow:0 30px 70px rgba(5,14,74,.5)}
+#postcard div{display:flex;align-items:center;gap:10px;justify-content:center}#postcard a{background:#f7e8cf;color:#163ec9}#postcard button{background:none;color:#f7e8cf;box-shadow:inset 0 0 0 2px #f7e8cf}
+@keyframes post{from{transform:translateY(60vh) rotate(7deg)}}
+
+.corner:not(.page) .corner-tools button{background:var(--cream);color:var(--cobalt)}.corner:not(.page) .corner-tools button:hover{background:var(--cobalt);color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+.hobbies .sticker{inset:auto;margin:0;height:auto;aspect-ratio:1;z-index:3}
+.hobbies .sticker,.hobbies .hit-area{touch-action:pan-y}
+.rolling .film .live{animation:reel 1.6s linear infinite}@keyframes reel{to{transform:rotate(360deg)}}
+.prints figure div{aspect-ratio:1;background:#0d2a94;overflow:hidden}.prints :is(img,canvas){display:block;width:100%;height:100%;object-fit:cover;animation:develop 2.6s ease-out both}
+.prints figcaption{font-size:15px;font-weight:500;padding:9px 2px 11px}
+.prints div:has(.own){background:#163ec9}.prints .own{filter:grayscale(1) contrast(1.1);mix-blend-mode:screen;transition:filter .5s}.prints figure:hover .own{filter:none;mix-blend-mode:normal}
+@keyframes eject{from{transform:translate(-60%,55%) scale(.3) rotate(-20deg);opacity:0}}@keyframes develop{from{opacity:0}30%{opacity:0}}
+.c-photo::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.c-photo.flash::after{animation:flash .5s ease-out}@keyframes flash{from{opacity:.75}}
+.pad,.court{position:absolute;inset:0;width:100%;height:100%}.pad{cursor:crosshair}.pad.drawing{touch-action:none}.pad-touch{display:none}@media(pointer:coarse){.pad-touch{display:block}}
+.playing{cursor:none;touch-action:none}.playing .court{touch-action:none}.playing .corner-tools{visibility:hidden}.court:focus{outline:0}
+
+.ticket-slot{width:min(430px,100%);flex:none;margin-top:1vw}
+.ticket{display:grid;color:var(--cream);filter:drop-shadow(0 12px 18px rgba(5,14,74,.25));clip-path:inset(0 -30px 100% -30px);transform:translateY(-34px);transition:clip-path 1.5s steps(14) .35s,transform 1.5s steps(14) .35s}
+.seen .ticket{clip-path:inset(-40px -40px -400px -40px);transform:none}
+.ticket-main,.ticket-stub{background:var(--cobalt)}
+.ticket-main{padding:22px 26px 18px;--hole:radial-gradient(circle 9px at 0 100%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:var(--hole)}
+.contact .ticket-route{font-size:23px;font-weight:600;letter-spacing:-.03em}
+.contact .ticket-name{font-size:16px;margin:5px 0 14px}
+.ticket .contact-links{grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 26px;padding:0;font-size:17px}.ticket .contact-links a:first-child{grid-column:1/-1}
+.ticket-stub{border:0;border-top:2px dashed var(--cream);color:inherit;font:600 16px/1 var(--face);padding:19px 26px 20px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;transform-origin:0 0;transition:transform .4s var(--glide);mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 0,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.ticket-stub::after{content:"";width:92px;height:26px;background:repeating-linear-gradient(90deg,currentColor 0 2px,#0000 2px 5px,currentColor 5px 9px,#0000 9px 11px,currentColor 11px 12px,#0000 12px 16px)}
+.ticket-stub:hover{transform:rotate(1.6deg) translateY(3px)}.torn .ticket-stub{animation:tear 2.6s cubic-bezier(.5,0,.8,.5)}
+@keyframes tear{0%{transform:rotate(1.6deg)}18%{transform:rotate(9deg) translateY(8px)}55%,80%{transform:rotate(38deg) translate(60px,520px);opacity:0}81%{transform:translateY(-12px);opacity:0}100%{transform:none;opacity:1}}
+.contact .ticket-note{font-size:16px;font-weight:500;margin-top:12px;min-height:1.4em}
+
+@media(max-width:800px){
+ .ticket-main{padding:15px 18px 13px}.ticket-stub{padding:14px 18px 15px}.contact .ticket-route{font-size:19px}.contact .ticket-name{margin-bottom:8px}.ticket .contact-links{font-size:16px;gap:3px 22px}.contact .ticket-note{margin-top:6px}
+ .snap{bottom:22px}.stamp{width:110px;height:150px;padding:10px;font-size:13px}.snap .stamp canvas{height:88px;margin-bottom:5px}.stamp b{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.ticket{clip-path:none;transform:none;transition:none}.torn .ticket-stub,.prints figure,.prints figure *,.c-photo.flash::after,.rolling .film .live,#postcard[open]{animation:none}}
+
+/* Night: navy sky, moonlit surfaces, warm windows */
+.night :is(.desk,.hobbies),.night header.standard-nav{--cobalt:#0a1550}
+.night :is(.voyage,.skills,.contact,#project-dialog),.night header.standard-nav[data-over=cream]{--cream:#0a1550;--cobalt:#f7e8cf;--tint:#243a94}
+.night .work,.night header.standard-nav.over-work{--cream:#96aaf2;--cobalt:#0a1550}
+.night :is(.voyage-stage,.contact){background-image:radial-gradient(circle,#f7e8cf 1.1px,#0000 1.6px),radial-gradient(circle,#96aaf2 1px,#0000 1.5px),radial-gradient(circle,#f7e8cf .8px,#0000 1.3px);background-size:237px 191px,149px 263px,331px 127px;background-position:20px 30px,90px 110px,170px 60px}
+.lamp-switch::view-transition-old(root){animation:none;z-index:0}
+.lamp-switch::view-transition-new(root){z-index:1;animation:lamplight .9s cubic-bezier(.5,0,.2,1) both}
+@keyframes lamplight{from{clip-path:circle(0 at var(--lx) var(--ly))}to{clip-path:circle(150% at var(--lx) var(--ly))}}
+.leg-bridge p{text-shadow:0 0 5px var(--cream),0 0 5px var(--cream),0 0 9px var(--cream),0 0 9px var(--cream)}
+.night dialog::backdrop{background:rgba(4,9,46,.82)}
+.no-3d .thing[data-thing=lamp]{display:none}
+
+/* Skills: suitcases and map */
+:is(.cases,.metro) h3{font-size:clamp(34px,4vw,64px);line-height:1;letter-spacing:-.05em;font-weight:600}
+.cases-stage{margin-inline:calc(-1*var(--gutter))}.skills h2{margin-bottom:18px}.used{font-size:clamp(17px,1.4vw,21px);margin-top:12px!important;min-height:1.4em}.used a{color:inherit;font-weight:600;text-underline-offset:4px}
+.cases-stage{position:relative;height:clamp(380px,40vw,640px);margin-top:20px}.cases canvas{width:100%;height:100%;display:block}
+.tag{position:absolute;border:0;padding:0;background:none;cursor:pointer;border-radius:8px}.tag:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.no-3d .cases{display:none}
+.metro{margin-top:clamp(90px,14vh,150px)}.metro-key{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px!important;font-weight:500}.metro-key li{display:flex;align-items:center;gap:10px}.metro-key li::before{content:"";width:34px;height:10px;border-radius:5px;box-sizing:border-box;background:var(--cobalt)}.metro-key .web::before{background:var(--cream);border:2.5px solid var(--cobalt)}.metro-key .data::before{background:var(--faint)}
+.metro{--faint:color-mix(in srgb,var(--cobalt) 45%,var(--cream))}.metro-map{overflow-x:auto;margin:30px calc(-1*var(--gutter)) 0;padding:0 var(--gutter)}.metro-map:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.metro svg{display:block;width:100%;min-width:1000px;height:auto;overflow:visible}
+.line{fill:none;stroke:var(--cobalt);stroke-width:11;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.4,0,.2,1),opacity .3s}.line.data{stroke:var(--faint)}.line.in{stroke:var(--cream);stroke-width:5}.seen .line{stroke-dashoffset:0}
+.stop{cursor:pointer}.stop circle{fill:var(--cream);stroke:var(--cobalt);stroke-width:4}.stop .hit{fill:transparent;stroke:none}.metro text{fill:var(--cobalt);text-anchor:middle;font-family:var(--face)}.stop text{font-size:19px;font-weight:500}
+.station rect{fill:var(--cream);stroke:var(--cobalt);stroke-width:5}.station text{font-size:23px;font-weight:600;letter-spacing:-.02em}.metro .station,.stop{outline:0;transition:opacity .25s}
+.picking :is(.stop,.station):not(.lit){opacity:.28}.picking .line{opacity:.45}.lit circle:not(.hit),.lit rect,a.station:hover rect{fill:var(--cobalt)}:is(.stop,.station):focus-visible text{text-decoration:underline}
+.train{fill:#ffd680;stroke:var(--cobalt);stroke-width:3;opacity:0;pointer-events:none;animation:ride linear infinite}.seen .train{opacity:1}@keyframes ride{0%{offset-distance:0%}48%,52%{offset-distance:100%}100%{offset-distance:0%}}
+@media(max-width:800px){.cases-stage{height:270vw;max-height:none}.metro svg{min-width:940px}}
+@media(prefers-reduced-motion:reduce){.line{stroke-dashoffset:0;transition:none}.train{display:none}}
+
+
+/* Hobbies: a corner shop. In 3D its signs and panels are placed by scenes.js; without 3D they are a plain grid */
+.hobbies{--steel:#163ec9;padding:0;overflow:visible}.night .hobbies{--steel:#0a1550}
+.platform{position:relative;padding:clamp(110px,17vh,170px) var(--gutter) 90px}.store{display:none}.hobbies h2{padding:0}
+.corners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:60px 40px;margin-top:50px}
+.corner{color:var(--cream)}.corner:has(.dragging){position:relative;z-index:3}
+.sign{color:#f7e8cf}.sign h3{font-size:40px;line-height:1;letter-spacing:-.05em;font-weight:600}.sign p{margin-top:6px}
+.panel{position:relative;aspect-ratio:5/3.4;margin-top:16px}.c-photo .panel{background:color-mix(in srgb,var(--cobalt) 80%,var(--cream))}.c-sketch .panel{background:#fdf6e8;color:var(--steel)}.night .c-sketch .panel{background:#b4c2f7}.c-padel{--cobalt:#f7e8cf;--cream:#0a1550}.c-padel .panel{background:#0a1550;color:#f7e8cf}
+.corner-tools{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;gap:8px}.c-film .corner-tools button{background:#f7e8cf;color:#0a1550}
+.hobbies .camera{width:40%;left:-3%;bottom:-20%}.hobbies .sketchbook{width:27%;right:-4%;bottom:-13%}.hobbies .film{width:25%;right:-5%;bottom:-20%}
+.hobbies .padel{width:52%;left:24%;top:18%;transition:opacity .3s}.playing .padel,.playing .padel *{opacity:0;pointer-events:none}
+.prints{position:absolute;inset:0 0 0 24%;z-index:1}.prints figure{position:absolute;margin:0;width:47%;background:#f7e8cf;color:#163ec9;padding:8px 8px 0;rotate:var(--tilt);box-shadow:0 10px 20px rgba(5,14,74,.45);animation:eject .9s var(--glide)}
+.court-score{position:absolute;right:16px;top:12px;z-index:2;font-weight:600;font-variant-numeric:tabular-nums}.screen{position:absolute;inset:0;width:100%;height:100%;background:#0a1550}
+.open.hobbies{height:460svh}.open .platform{position:sticky;top:0;height:100svh;padding:0;overflow:clip}
+.open .store{display:block;position:absolute;inset:0;width:100%;height:100%}.open .corners{display:contents}.open .corner{display:contents}
+.open .panel{position:absolute;left:0;top:0;margin:0;aspect-ratio:auto;transform-origin:0 0;opacity:0;pointer-events:none;transition:opacity .35s}.open .near .panel{opacity:1;pointer-events:auto}.open .corner:not(.near) .panel *{pointer-events:none}
+.open .c-photo .panel{background:none}.open :is(h2,.sign){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Work: the project list is the line the train runs on */
+.work .work-index{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(100%,660px);position:relative;padding-top:30px}
+.work-index::before{content:"";position:absolute;left:8px;width:75%;top:6px;height:7px;border-radius:4px;background:currentColor}
+.work-index::after{content:"";position:absolute;left:calc(var(--at,0)*25%);top:0;width:34px;height:19px;margin-left:-9px;box-sizing:border-box;border-radius:9px;background:#ffd680;border:3px solid currentColor}
+.work-index li{position:relative}.work-index li::before{content:"";position:absolute;left:0;top:-29px;width:17px;height:17px;box-sizing:border-box;border-radius:50%;border:4px solid currentColor;background:var(--cream)}.work[data-over=cobalt] .work-index li::before{background:var(--cobalt)}
+.work-index a{display:inline-block;line-height:1.2;padding:4px 0 5px;margin-right:12px}
+@media(max-width:800px){.work .work-index{font-size:13px;width:100%}}

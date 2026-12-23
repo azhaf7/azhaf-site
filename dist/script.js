@@ -1,13 +1,13 @@
 const stickers=[...document.querySelectorAll('.sticker')];
-const scene=document.querySelector('.scene');
+const scene=document.querySelector('.hero .scene');
 const detail=document.querySelector('#sticker-detail');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let active=null,drag=null,raf=0,ignoreClick=false;
 const positions=new Map(stickers.map(s=>[s,{x:0,y:0}]));
-function hideLabel(){detail.classList.remove('visible');detail.setAttribute('aria-hidden','true');if(active)active.classList.remove('active');active=null;}
+function hideLabel(){if(active)active.classList.remove('active');active=null;if(!detail)return;detail.classList.remove('visible');detail.setAttribute('aria-hidden','true');}
 function placeLabel(s){const r=s.getBoundingClientRect();const w=detail.offsetWidth,h=detail.offsetHeight;detail.style.left=`${Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))}px`;detail.style.top=`${Math.max(12,Math.min(innerHeight-h-12,r.top>h+20?r.top-h-12:r.bottom+10))}px`;}
-function showLabel(s){if(drag?.moved)return;if(active!==s)hideLabel();active=s;detail.textContent=s.dataset.label;detail.setAttribute('aria-hidden','false');placeLabel(s);detail.classList.add('visible');}
-function applyPosition(s,x,y){const r=scene.getBoundingClientRect();const baseX=r.left+s.offsetLeft,baseY=r.top+s.offsetTop;const p={x:Math.max(8-baseX,Math.min(innerWidth-8-baseX-s.offsetWidth,x)),y:Math.max(8-baseY,Math.min(innerHeight-8-baseY-s.offsetHeight,y))};positions.set(s,p);s.style.setProperty('--dx',`${p.x}px`);s.style.setProperty('--dy',`${p.y}px`);}
+function showLabel(s){if(drag?.moved)return;if(active!==s)hideLabel();active=s;s.classList.add('active');if(!detail)return;detail.textContent=s.dataset.label;detail.setAttribute('aria-hidden','false');placeLabel(s);detail.classList.add('visible');}
+function applyPosition(s,x,y){const r=s.offsetParent.getBoundingClientRect();const baseX=r.left+s.offsetLeft,baseY=r.top+s.offsetTop;const p={x:Math.max(8-baseX,Math.min(innerWidth-8-baseX-s.offsetWidth,x)),y:Math.max(8-baseY,Math.min(innerHeight-8-baseY-s.offsetHeight,y))};positions.set(s,p);s.style.setProperty('--dx',`${p.x}px`);s.style.setProperty('--dy',`${p.y}px`);}
 stickers.forEach(s=>{
  s.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!drag)showLabel(s)});
  s.addEventListener('focus',()=>{if(!drag)showLabel(s)});
@@ -25,7 +25,7 @@ stickers.forEach(s=>{
  s.addEventListener('click',()=>{if(ignoreClick){ignoreClick=false;return}showLabel(s)});
  s.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();const p=positions.get(s),step=e.shiftKey?30:10;applyPosition(s,p.x+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),p.y+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0));showLabel(s)}});
 });
-document.querySelector('#reset-stickers').addEventListener('click',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px');s.style.setProperty('--rx','0deg');s.style.setProperty('--ry','0deg')})});
+document.querySelector('#reset-stickers')?.addEventListener('click',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px');s.style.setProperty('--rx','0deg');s.style.setProperty('--ry','0deg')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideLabel()});
 document.addEventListener('click',e=>{if(!e.target.closest('.sticker'))hideLabel()});
 addEventListener('scroll',hideLabel,{passive:true});addEventListener('resize',()=>{hideLabel();stickers.forEach(s=>{positions.set(s,{x:0,y:0});s.style.setProperty('--dx','0px');s.style.setProperty('--dy','0px')})});
@@ -49,40 +49,80 @@ stickers.forEach((sticker,index)=>{
 });
 
 
+// The hero stays pinned while scrolling moves into it, then dissolves over Copenhagen, which is already in place behind.
+const heroSection=document.querySelector('.hero'),cameraSticker=document.querySelector('.camera');
+const clamp01=v=>Math.min(1,Math.max(0,v)),smooth=v=>v*v*(3-2*v);
+const PINNED=.8,FADE=.95,GONE=1.27,heroCovers=()=>!reduced.matches&&scrollY/innerHeight<(FADE+GONE)/2;
+let travelling=false;
+function updateHero(){
+ if(reduced.matches){heroSection.style.visibility=heroSection.style.opacity='';if(scene)scene.style.transform='';return}
+ const s=scrollY/innerHeight,near=clamp01(s/PINNED),fade=smooth(clamp01((s-FADE)/(GONE-FADE)));
+ heroSection.style.setProperty('--labels',1-clamp01(s*3));
+ heroSection.style.opacity=fade?1-fade:'';heroSection.style.visibility=fade===1?'hidden':'';heroSection.style.pointerEvents=fade?'none':'';
+ if(s<PINNED&&scene){
+  const p=positions.get(cameraSticker),x=scene.offsetLeft+cameraSticker.offsetLeft+p.x+cameraSticker.offsetWidth*.27,y=scene.offsetTop+cameraSticker.offsetTop+p.y+cameraSticker.offsetHeight*.63,e=near*near;
+  scene.style.transformOrigin=`${x-scene.offsetLeft}px ${y-scene.offsetTop}px`;
+  scene.style.transform=near?`translate(${((innerWidth/2-x)*e).toFixed(1)}px,${((innerHeight/2-y)*e).toFixed(1)}px) scale(${(1+3.4*e).toFixed(4)})`:'';
+ }
+}
+document.querySelector('#shutter')?.addEventListener('click',()=>{
+ const to=innerHeight*1.45;if(reduced.matches){document.querySelector('#about').scrollIntoView();return}
+ const from=scrollY,start=performance.now();let halted=false;const halt=()=>{halted=true};addEventListener('wheel',halt,{once:true,passive:true});addEventListener('touchstart',halt,{once:true,passive:true});
+ (function step(now){const t=clamp01((now-start)/2100);scrollTo({top:from+(to-from)*smooth(t),behavior:'instant'});if(t<1&&!halted)requestAnimationFrame(step);else{removeEventListener('wheel',halt);removeEventListener('touchstart',halt)}})(start);
+});
+// The desk: picking an object leans into it, then dissolves into its section.
+document.querySelectorAll('a.thing').forEach(link=>link.addEventListener('click',e=>{
+ if(reduced.matches||!heroSection.classList.contains('is-live')||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ e.preventDefault();if(travelling)return;travelling=true;heroSection.dataset.into=link.dataset.thing;
+ const arrive=()=>{const section=document.querySelector(link.hash);section.scrollIntoView({behavior:'instant'});history.pushState(null,'',link.hash);section.tabIndex=-1;section.focus({preventScroll:true});delete heroSection.dataset.into;travelling=false;updatePage()};
+ setTimeout(()=>document.startViewTransition?document.startViewTransition(arrive):arrive(),780);
+}));
+// Autofocus: the brackets lock on to whichever sticker is being looked at.
+if(document.querySelector('.person')){
+const focusMark=document.querySelector('.focus'),portrait=document.querySelector('.person'),colourPhoto=portrait.querySelector('.in-colour');
+function focusOn(s){if(!s){focusMark.classList.remove('locked');return}const r=(s.querySelector('.hit-area')||s).getBoundingClientRect(),h=heroSection.getBoundingClientRect(),cx=r.left+r.width/2-h.left,cy=r.top+r.height/2-h.top,w=s.offsetWidth*(s===portrait?.55:.9),t=s.offsetHeight*.92;for(const[k,v]of[['--fw',w],['--fh',t],['--fx',cx-w/2],['--fy',cy-t/2]])focusMark.style.setProperty(k,`${v}px`);focusMark.classList.add('locked')}
+new MutationObserver(()=>focusOn(active&&detail.classList.contains('visible')?active:null)).observe(detail,{attributes:true,attributeFilter:['class','aria-hidden']});
+portrait.addEventListener('pointerenter',e=>{const r=portrait.getBoundingClientRect();colourPhoto.style.setProperty('--sx',`${(e.clientX-r.left)/r.width*100}%`);colourPhoto.style.setProperty('--sy',`${(e.clientY-r.top)/r.height*100}%`)});
+addEventListener('load',()=>{colourPhoto.src=colourPhoto.dataset.src;if(!reduced.matches&&scrollY<innerHeight*.3)setTimeout(()=>{portrait.classList.add('hello');setTimeout(()=>portrait.classList.remove('hello'),900)},2900)},{once:true});
+}
+
 // Two-ink sections: the navigation takes the colour of whatever is beneath it.
-const header=document.querySelector('.standard-nav'),workSection=document.querySelector('.work'),projects=[...document.querySelectorAll('.project')],indexLinks=[...document.querySelectorAll('.work-index a')],shore=document.querySelector('.shore'),boardTilt=document.querySelector('.board-tilt'),legs=[...document.querySelectorAll('.leg')];
+const header=document.querySelector('.standard-nav'),workSection=document.querySelector('.work'),projects=[...document.querySelectorAll('.project')],indexLinks=[...document.querySelectorAll('.work-index a')],boardTilt=document.querySelector('.board-tilt'),legs=[...document.querySelectorAll('.leg')];
 let pageFrame=0,currentProject=0;
 function updatePage(){
- pageFrame=0;
+ pageFrame=0;updateHero();
  const r=workSection.getBoundingClientRect(),p=Math.min(3.999,Math.max(0,-r.top/(r.height-innerHeight)*4));
  const n=Math.min(3,Math.floor(p+.1));
  if(n!==currentProject){currentProject=n;projects.forEach((el,i)=>el.classList.toggle('is-active',i===n))}
  indexLinks.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  workSection.dataset.over=projects[n].dataset.ink;
- let over='';document.querySelectorAll('[data-over]').forEach(el=>{const b=el.getBoundingClientRect(),top=el.classList.contains('voyage')?b.top+shore.offsetHeight:b.top;if(top<=40&&b.bottom>40)over=el.dataset.over});
- header.dataset.over=over;
+ {const q=p+.22,s=Math.min(1,(q%1)/.27);workSection.style.setProperty('--at',q<1?0:Math.min(3,Math.floor(q)-1+s*s*(3-2*s)).toFixed(3))}
+ let over='';document.querySelectorAll('[data-over]').forEach(el=>{const b=el.getBoundingClientRect();if(b.top<=40&&b.bottom>40)over=el.dataset.over});
+ header.dataset.over=heroCovers()?'':over;
+ const w=workSection.getBoundingClientRect();header.classList.toggle('over-work',w.top<=40&&w.bottom>40);
  legs.forEach(leg=>{const b=leg.getBoundingClientRect();leg.firstElementChild.classList.toggle('on',leg.classList.contains('leg-bridge')?b.top<innerHeight*-.12&&b.bottom>innerHeight*.98:b.top<innerHeight*.16&&b.bottom>innerHeight*.7)});
- if(!reduced.matches){
-  shore.style.setProperty('--tide',Math.max(-1,Math.min(1,shore.getBoundingClientRect().top/innerHeight)).toFixed(3));
+ if(boardTilt&&!reduced.matches){
   const b=boardTilt.getBoundingClientRect();boardTilt.style.setProperty('--tilt',Math.max(0,Math.min(1,(b.top-innerHeight*.3)/(innerHeight*.6))).toFixed(3));
  }
 }
 const queuePage=()=>{if(!pageFrame)pageFrame=requestAnimationFrame(updatePage)};
 addEventListener('scroll',queuePage,{passive:true});addEventListener('resize',queuePage);addEventListener('pageshow',queuePage);updatePage();
 const seen=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');seen.unobserve(e.target)}}),{threshold:.35});
-document.querySelectorAll('.skills h2,.contact-copy').forEach(el=>seen.observe(el));
+document.querySelectorAll('.metro,.skills h2,.hobbies h2,.contact-copy').forEach(el=>seen.observe(el));
 
 // Split-flap board: real text stays in the list for assistive tech; the flaps are decoration.
 const FLAPS=' ABCDEFGHIJKLMNOPQRSTUVWXYZ#&.';
 const rows=[...document.querySelectorAll('.board-group')].flatMap(group=>{
  const items=[...group.querySelectorAll('li')],width=Math.max(...items.map(li=>li.textContent.length));group.style.setProperty('--cells',width);
  return items.map((li,row)=>{
-  const word=li.textContent.toUpperCase().padEnd(width),flaps=document.createElement('span');flaps.className='flaps';flaps.setAttribute('aria-hidden','true');
-  flaps.innerHTML=[...word].map(()=>'<span class="flap"><b class="top"> </b><b class="bottom"> </b><b class="leaf"> </b></span>').join('');
-  li.innerHTML=`<span class="sr-only">${li.innerHTML}</span>`;li.append(flaps);
-  return{el:li,word,row,cells:[...flaps.children].map(c=>({top:c.children[0],bottom:c.children[1],leaf:c.children[2],now:' ',busy:false}))};
+  const word=li.textContent.toUpperCase().padEnd(width);li.innerHTML=`<span class="sr-only">${li.innerHTML}</span>`;return flapRow(li,word,row);
  });
 });
+function flapRow(el,word,row){
+ const flaps=document.createElement('span');flaps.className='flaps';flaps.setAttribute('aria-hidden','true');
+ flaps.innerHTML=[...word].map(()=>'<span class="flap"><b class="top"> </b><b class="bottom"> </b><b class="leaf"> </b></span>').join('');el.append(flaps);
+ return{el,word,row,cells:[...flaps.children].map(c=>({top:c.children[0],bottom:c.children[1],leaf:c.children[2],now:' ',busy:false}))};
+}
 const nap=t=>new Promise(r=>setTimeout(r,t));
 async function flip(cell,next){
  const {top,bottom,leaf,now}=cell;
@@ -93,12 +133,12 @@ async function flip(cell,next){
  bottom.textContent=next;leaf.className='leaf';cell.now=next;
 }
 function setRow(r,turns){r.cells.forEach(async(cell,i)=>{
- const target=r.word[i];if(reduced.matches){cell.top.textContent=cell.bottom.textContent=cell.now=target;return}
+ const target=cell.want=r.word[i];if(reduced.matches){cell.top.textContent=cell.bottom.textContent=cell.now=target;return}
  if(cell.busy)return;cell.busy=true;await nap(r.row*110+i*38);
  if(target!==' ')for(let k=0;k<turns+i%3;k++)await flip(cell,FLAPS[1+Math.floor(Math.random()*26)]);
- if(cell.now!==target)await flip(cell,target);cell.busy=false;
+ while(cell.now!==cell.want)await flip(cell,cell.want);cell.busy=false;
 })}
-const boardSeen=new IntersectionObserver(([e])=>{if(e.isIntersecting){boardSeen.disconnect();rows.forEach(r=>setRow(r,5))}},{threshold:.25});boardSeen.observe(document.querySelector('.board'));
+const boardSeen=new IntersectionObserver(([e])=>{if(e.isIntersecting){boardSeen.disconnect();rows.forEach(r=>setRow(r,5))}},{threshold:.25});if(boardTilt)boardSeen.observe(boardTilt.firstElementChild);
 rows.forEach(r=>r.el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!reduced.matches)setRow({...r,row:0},1)}));
 
 // Navigation follows reading position; hover previews the destination.

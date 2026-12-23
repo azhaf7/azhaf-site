@@ -1,9 +1,9 @@
-"""Models the hero stickers and exports dist/models/props.glb. Run: blender -b --python blender/props.py"""
+"""Models the hero stickers and the desk, and exports dist/models/props.glb, desk.glb and hobbies.glb. Run: blender -b --python blender/props.py"""
 import bpy, bmesh, math, os, random
 from mathutils import Vector, noise
 HERE = os.path.dirname(os.path.abspath(__file__)); R = random.Random(3)
 def mat(name, c, rough=.5, metal=0, bump=0, scale=60, emit=0, coat=0):
-    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; b = n.nodes["Principled BSDF"]
+    m = bpy.data.materials.new(name); m["hex"] = "%02x%02x%02x" % c; m.use_nodes = True; n = m.node_tree; b = n.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*[((v/255)**2.2) for v in c], 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; b.inputs["Coat Weight"].default_value = coat
     if emit: b.inputs["Emission Color"].default_value = b.inputs["Base Color"].default_value; b.inputs["Emission Strength"].default_value = emit
     if bump:
@@ -145,22 +145,75 @@ def mountains():
             if foot(c.x,c.y)<0: continue
             up=(V[f[1]]-V[f[0]]).cross(V[f[3]]-V[f[0]]).normalized().z; n=noise.noise(c*1.8)
             F["snow" if c.z+n*.7>1.25 and up>.36+.1*n else "meadow" if c.z+n*.4<.62 else "rock"].append(f)
-    for k,fs in F.items(): used=sorted({i for f in fs for i in f}); ix={v:i for i,v in enumerate(used)}; mesh(mat(k,(200,200,200)),[vs[i] for i in used],[tuple(ix[i] for i in f) for f in fs])
+    for k,fs in F.items(): used=sorted({i for f in fs for i in f}); ix={v:i for i,v in enumerate(used)}; mesh(mat(k,dict(snow=(244,247,250),rock=(134,128,130),meadow=(104,142,66))[k]),[vs[i] for i in used],[tuple(ix[i] for i in f) for f in fs])
 
-TONES=dict(camera=dict(l="dark",c="paper",k="dark",g="ink",r="light"),film=dict(s="paper",k="dark",f="dark",w="paper"),laptop=dict(a="light",b="mid",t="paper",k="dark",s="ink",c="paper",p="dark"),
- padel=dict(q="ink",k="light",g="paper",h="dark",b="paper",w="ink"),sketchbook=dict(p="paper",c="dark",y="mid",g="ink",w="light",f="light",e="mid"),copenhagen=dict(w="ink",f="paper",t="paper",s="mid",d="ink",r="dark",b="mid",l="leaf",h0="mid",h1="paper",h2="dark",h3="light"),mountains=dict(snow="paper",rock="mid",meadow="leaf"))
-bpy.ops.wm.read_factory_settings(use_empty=True); done=[]
-for name, tones in TONES.items():
-    before=set(bpy.data.objects); globals()[name](); obs=[o for o in bpy.data.objects if o not in before]; dg=bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); root=bpy.data.objects.new(name,None); by={}
-    for o in obs:
-        if o.type=="EMPTY": continue
-        me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.evaluated_get(dg).matrix_world); n=o.data.materials[0].name.split(".")[0]; by.setdefault(tones.get(n) or tones[n[0]],[]).append(me)
-    for o in obs: bpy.data.objects.remove(o)
-    pts=[v.co for ms in by.values() for m in ms for v in m.vertices]; lo=Vector(min(p[i] for p in pts) for i in range(3)); hi=Vector(max(p[i] for p in pts) for i in range(3)); mid=(lo+hi)/2; done.append((root,by,mid,name))
-for m in list(bpy.data.materials): m.name="x"
-for root,by,mid,name in done:
-    bpy.context.collection.objects.link(root)
-    for tone,ms in by.items():
-        bm=bmesh.new(); [bm.from_mesh(m) for m in ms]; me=bpy.data.meshes.new(name+"-"+tone); bmesh.ops.translate(bm,verts=bm.verts,vec=-mid); [setattr(f,"material_index",0) for f in bm.faces]; bm.to_mesh(me); me.materials.append(bpy.data.materials.get(tone) or bpy.data.materials.new(tone)); o=bpy.data.objects.new(name+"-"+tone,me); o.parent=root; bpy.context.collection.objects.link(o)
-    print("PROP",name,sum(len(m.polygons) for ms in by.values() for m in ms))
-p=os.path.join(HERE,"..","dist","models","props.glb"); bpy.ops.export_scene.gltf(filepath=p,export_format="GLB",export_texcoords=False,export_animations=False); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE,"props.blend")); print("BUILT props",os.path.getsize(p)//1024,"KB")
+def desk():
+    top, side, knob = mat("t",(214,170,120),.6), mat("s",(168,122,80),.7), mat("k",(60,52,48),.4)
+    box(top,(0,0,-.18),(18,8.4,.36),.06); box(side,(0,-3.7,-1.05),(17,.3,1.4),.03)
+    for x in (-5.5,0,5.5): box(top,(x,-3.9,-1.05),(4.9,.14,1.05),.05); cyl(knob,(x,-4.05,-1.05),.16,.2,"Y")
+def lamp():
+    shade, arm = mat("s",(214,70,48),.4), mat("a",(70,72,78),.4)
+    cyl(shade,(0,0,.12),.85,.24,bevel=.05); tube(arm,[(0,0,.2),(0,0,.4),(-.55,0,2.6),(-.55,0,2.62)],.07); cyl(arm,(-.55,0,2.62),.16,.3,"Y"); tube(arm,[(-.55,0,2.62),(-.5,0,2.66),(1.0,0,4.3),(1.05,0,4.35)],.07); cyl(arm,(1.05,0,4.35),.14,.3,"Y")
+    e=.5; o=cyl(shade,(1.05+.42*math.sin(e),0,4.35-.42*math.cos(e)),.95,.95,r2=.24,bevel=.02); o.rotation_euler=(0,-e,0); o=cyl(mat("b",(255,226,150),.3),(1.05+.9*math.sin(e),0,4.35-.9*math.cos(e)),.8,.02); o.rotation_euler=(0,-e,0)
+def flaps():
+    body, cell, ink = mat("b",(236,196,60),.4), mat("c",(34,36,42),.5), mat("w",(250,246,236),.5)
+    box(body,(0,0,.8),(3.5,.9,1.5),.12); [box(cell,(x,.0,.03),(.4,.8,.08),.02) for x in (-1.2,1.2)]
+    for i,ch in enumerate("JAVA"):
+        x=-1.2+i*.8; box(cell,(x,-.45,.8),(.7,.08,1.08),.04)
+        cu=bpy.data.curves.new("t","FONT"); cu.body=ch; cu.size=1.02; cu.align_x="CENTER"; cu.align_y="CENTER"; cu.extrude=.012; cu.offset=.018; cu.materials.append(ink); o=bpy.data.objects.new("t",cu); bpy.context.collection.objects.link(o); o.location=(x,-.5,.8); o.rotation_euler=(math.pi/2,0,0)
+        box(cell,(x,-.51,.8),(.7,.03,.025),0)
+def photo():   # an empty frame; the picture itself is added in scenes.js
+    wood, back = mat("f",(196,92,58),.5), mat("k",(40,36,34),.8)
+    for x in (-1.1,1.1): box(wood,(x,0,0),(.2,.18,2.95),.03)
+    for z in (-1.375,1.375): box(wood,(0,0,z),(2.4,.18,.2),.03)
+    box(back,(0,.03,0),(2.1,.05,2.6),0)
+def letter():
+    paper, line, stamp = mat("p",(248,240,222),.8), mat("l",(120,104,92),.8), mat("s",(206,58,44),.5)
+    box(paper,(.18,.12,.03),(2.5,1.7,.05),.01,(0,0,.16)); box(paper,(0,0,.09),(2.5,1.7,.06),.01)
+    for a,b in (((-1.22,.82),(0,-.12)),((1.22,.82),(0,-.12)),((-1.22,-.82),(-.28,.08)),((1.22,-.82),(.28,.08))): tube(line,[(a[0]+(b[0]-a[0])*t/4,a[1]+(b[1]-a[1])*t/4,.125) for t in range(5)],.014)
+    cyl(stamp,(0,-.1,.15),.24,.07,bevel=.02)
+def window():
+    W,H=11,6.2; frame, wall, sky = mat("f",(244,238,224),.6), mat("w",(22,62,201),.9), mat("k",(178,212,238),1)
+    flat(wall,[(-60,-30),(60,-30),(60,40),(-60,40)],[[(-W/2,0),(W/2,0),(W/2,H),(-W/2,H)]],.1,0); box(sky,(0,9,3),(40,.1,30),0)
+    for x in (-W/2,W/2): box(frame,(x,-.1,H/2),(.34,.4,H+.34),.04)
+    for x in (-W/6,W/6): box(frame,(x,-.05,H/2),(.16,.2,H),.02)
+    for z in (0,H): box(frame,(0,-.1,z),(W+.34,.4,.34),.04)
+    box(frame,(0,-.05,H*.68),(W,.2,.14),.02); box(frame,(0,-.4,-.24),(W+1,1.1,.16),.04)
+def suitcase(leather):
+    body, trim, metal = mat("b",leather,.6,bump=.4,scale=30), mat("s",(74,44,30),.6), mat("m",(214,186,120),.3,1)
+    box(body,(0,0,1.8),(5.2,1.3,3.6),.16); box(trim,(0,0,1.8),(5.24,.1,3.64),.04)
+    for x in (-2.02,2.02): box(trim,(x,0,1.8),(.3,1.36,3.66),.03); box(metal,(x,-.7,2.9),(.42,.06,.34),.03)
+    for x in (-2.5,2.5):
+        for z in (.12,3.48): box(metal,(x,-.5,z),(.34,.42,.36),.08)
+    for x in (-.62,.62): box(metal,(x,0,3.68),(.2,.3,.16),.03)
+    tube(trim,[(-.62,0,3.7),(-.6,0,4.1),(0,0,4.22),(.6,0,4.1),(.62,0,3.7)],.09)
+def case0(): suitcase((182,104,58))
+def case1(): suitcase((52,120,98))
+def case2(): suitcase((232,176,74))
+def tag():
+    flat(mat("t",(250,242,224),.8),[(-1.07,.2),(-.85,.43),(1.07,.43),(1.07,-.43),(-.85,-.43),(-1.07,-.2)],[ring(-.87,0,.09,20)],.05,.012)
+
+TONES=dict(case0=dict(b="mid",s="ink",m="paper"),case1=dict(b="dark",s="ink",m="paper"),case2=dict(b="light",s="ink",m="paper"),tag=dict(t="paper"),camera=dict(l="dark",c="paper",k="dark",g="ink",r="light"),film=dict(s="paper",k="dark",f="dark",w="paper"),laptop=dict(a="light",b="mid",t="paper",k="dark",s="ink",c="paper",p="dark"),
+ padel=dict(q="ink",k="light",g="paper",h="dark",b="paper",w="ink"),sketchbook=dict(p="paper",c="dark",y="mid",g="ink",w="light",f="light",e="mid"),copenhagen=dict(w="ink",f="paper",t="paper",s="mid",d="ink",r="dark",b="mid",l="leaf",h0="mid",h1="paper",h2="dark",h3="light"),mountains=dict(snow="paper",rock="mid",meadow="leaf"),
+ desk=dict(t="paper",s="light",k="dark"),lamp=dict(s="mid",a="paper",b="paper"),flaps=dict(b="light",c="ink",w="paper"),photo=dict(f="light",k="ink"),letter=dict(p="paper",l="ink",s="dark"),window=dict(f="paper",w="ink",k="paper"))
+def build(file, names):
+    bpy.ops.wm.read_factory_settings(use_empty=True); done=[]
+    for name in names:
+        tones=TONES[name]
+        before=set(bpy.data.objects); globals()[name](); obs=[o for o in bpy.data.objects if o not in before]; dg=bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); root=bpy.data.objects.new(name,None); by={}
+        for o in obs:
+            if o.type=="EMPTY": continue
+            me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.evaluated_get(dg).matrix_world); n=o.data.materials[0].name.split(".")[0]; by.setdefault((tones.get(n) or tones[n[0]])+"-"+o.data.materials[0]["hex"],[]).append(me)   # tone-colour
+        for o in obs: bpy.data.objects.remove(o)
+        pts=[v.co for ms in by.values() for m in ms for v in m.vertices]; lo=Vector(min(p[i] for p in pts) for i in range(3)); hi=Vector(max(p[i] for p in pts) for i in range(3)); mid=(lo+hi)/2; done.append((root,by,mid,name))
+    for m in list(bpy.data.materials): m.name="x"
+    for root,by,mid,name in done:
+        bpy.context.collection.objects.link(root)
+        for tone,ms in by.items():
+            bm=bmesh.new(); [bm.from_mesh(m) for m in ms]; me=bpy.data.meshes.new(name+"-"+tone); bmesh.ops.translate(bm,verts=bm.verts,vec=-mid); [setattr(f,"material_index",0) for f in bm.faces]; bm.to_mesh(me); me.materials.append(bpy.data.materials.get(tone) or bpy.data.materials.new(tone)); o=bpy.data.objects.new(name+"-"+tone,me); o.parent=root; bpy.context.collection.objects.link(o)
+        print("PROP",name,sum(len(m.polygons) for ms in by.values() for m in ms))
+    p=os.path.join(HERE,"..","dist","models",file+".glb"); bpy.ops.export_scene.gltf(filepath=p,export_format="GLB",export_texcoords=False,export_animations=False); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE,file+".blend")); print("BUILT",file,os.path.getsize(p)//1024,"KB")
+build("props", ("camera","film","laptop","padel","sketchbook","copenhagen","mountains"))
+build("desk", ("camera","laptop","sketchbook","copenhagen","desk","lamp","flaps","photo","letter","window","padel"))
+build("hobbies", ("camera","sketchbook","padel","film"))
+build("cases", ("case0","case1","case2","tag"))
