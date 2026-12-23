@@ -143,3 +143,5 @@ html [data-boat=internship-tracker]{background-image:url(assets/boat-internship-
 .black [data-boat=internship-tracker]{background-image:url(assets/boat-internship-tracker-black.webp)}
 .black.night [data-boat=internship-tracker]{background-image:url(assets/boat-internship-tracker-black-night.webp)}
 @media(max-width:800px){.project-body .project-opening{display:block}.project-opening>.boat-picture{margin-top:26px}}
+/* One logo everywhere: the mark stands clear of the f */
+header :is(.logo,.logo:hover){white-space:nowrap}header.standard-nav .logo span,.project-body .logo span{display:inline-block;font:600 .4em/1 var(--face);letter-spacing:0;margin-left:.42em;vertical-align:.98em}
