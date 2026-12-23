@@ -266,3 +266,6 @@ section[tabindex="-1"]{outline:0}
 
 .is-live .thing[data-thing=clipboard]{z-index:2}
 @media (max-aspect-ratio:21/20){.is-live .thing[data-thing=sketchbook] span{top:78%}.is-live .thing[data-thing=letter] span{top:100%;transform:translate(-50%,-60%)}}
+/* Labels wait for a hover or keyboard focus; touch screens can't hover, so they keep them */
+@media (hover:hover){.is-live .thing span{opacity:0;pointer-events:none;transition:opacity .2s,transform .35s cubic-bezier(.16,1,.3,1)}.is-live .thing:is(:hover,:focus-visible){z-index:3}.is-live .thing:is(:hover,:focus-visible) span{opacity:1;pointer-events:auto}}
+@media (prefers-reduced-motion:reduce){.is-live .thing span{transition:none}}
