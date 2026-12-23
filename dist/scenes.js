@@ -559,13 +559,13 @@ class Walk extends Stage {
     });
     if (atBelt || fresh) this.carousel(u, time, dt); (this.bags ??= this.root.querySelector('.cases')).classList.toggle('near', u > HOLD.belt[0] - .1 && u < HOLD.belt[1] + .08);
     // Looking straight ahead, so a panel facing the camera stays a plain rectangle and only needs moving and scaling.
-    // It stays on its stand until it has left the picture, and fades with the walk, not on a timer.
+    // It moves with its stand for as long as it shows, and fades with the walk, not on a timer.
     const place = (el, panel, [bx, by, bw, bh, bz], from, near, show) => {
       el.classList.toggle('near', near); const s = t / Math.max(.5, z - bz), s0 = t / (from - bz), mid = this.w / 2 + (bx - x) * s - ox * this.w, o = z - bz > .5 && Math.abs(mid - this.w / 2) < (this.w + bw * s) / 2 ? clamp(show) : 0, was = panel.shown; if (o !== was) panel.style.opacity = panel.shown = o; if (!o && !was && !fresh) return; if (fresh) { panel.style.width = `${bw * s0}px`; panel.style.height = `${bh * s0}px`; }
       panel.style.transform = `translate(${(this.w / 2 + (bx - bw / 2 - x) * s - ox * this.w).toFixed(1)}px,${(this.h / 2 - (by + bh / 2 - y) * s - oy * this.h).toFixed(1)}px) scale(${(s / s0).toFixed(4)})`;
     };
     const from = BOARD + this.reach.board, map = this.metro ??= this.root.querySelector('.metro'), seen = 2 * this.half * c.aspect * this.reach.board; place(map, map, [0, 8.35, Math.min(15.6, seen - .3), 6.4, BOARD], from, z < BELT + 5 && u < HOLD.board[1] + .5, (BELT + 5 - z) / 2.5);
-    for (const {i, el, panel, stop, box} of this.hung) place(el, panel, box, stop[1], Math.abs(q - i - 1) < .36 && into < .97, Math.min((q - i - .5) / .22, (1 - into) / .1));
+    for (const {i, el, panel, stop, box} of this.hung) place(el, panel, box, stop[1], Math.abs(q - i - 1) < .36 && into < .97, Math.min((q - i - .5) / .22, (i + 1.36 - q) / .2, (1 - into) / .1));
     return true;
   }
   carousel(u, time, dt) {

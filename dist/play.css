@@ -90,7 +90,8 @@
 .court-score{position:absolute;right:16px;top:12px;z-index:2;font-weight:600;font-variant-numeric:tabular-nums}.screen{position:absolute;inset:0;width:100%;height:100%;background:var(--dusk,#0a1550)}
 .open .hobbies{height:640svh}.open .platform{position:sticky;top:0;height:100svh;padding:0;overflow:clip}
 .open .corners{display:contents}.open .corner{display:contents}
-.open .panel{position:absolute;left:0;top:0;margin:0;aspect-ratio:auto;transform-origin:0 0;will-change:transform;opacity:0;pointer-events:none}.open .near .panel{pointer-events:auto}.open .corner:not(.near) .panel *{pointer-events:none}
+.open .panel{position:absolute;left:0;top:0;margin:0;aspect-ratio:auto;transform-origin:0 0;will-change:transform;opacity:0;pointer-events:none}.open .near .panel{pointer-events:auto}
+.open .panel{overflow:clip}.open .c-photo .camera{width:34%;left:1%;bottom:-5%}.open .c-sketch .sketchbook{right:2%;bottom:-7%}.open .c-film .film{width:19%;right:3%;bottom:2%}.open .corner:not(.near) .panel *{pointer-events:none}
 .open .c-photo .panel{background:none}.open :is(h2,.sign){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* The walk in 3D: one pinned picture behind three tall sections, whose text sits on signs and cards */
