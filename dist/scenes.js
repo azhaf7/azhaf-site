@@ -492,7 +492,7 @@ class Walk extends Stage {
       b.position.z = 3.8; g.add(b); this.scene.add(g); return {g, gate, sign, item};
     });
     hang(store, [0, 7.12, 9.4, 2.1, 8.74], lettering(text('.hobbies h2'), '', true), ['30b474', 'fff4dc']);
-    this.hung = Object.entries(BAYS).map(([name, bay], i) => { const el = root.querySelector(`.${name}`), [x, y, w, h, z] = bay.sign; hang(store, [x, y, w, h, z + .02], lettering(el.querySelector('h3').textContent, el.querySelector('.sign p').textContent), ['c03a28', 'fff4dc']); return {i, el, panel: el.querySelector('.panel'), stop: bay.stop, box: bay.panel}; });
+    this.hung = Object.entries(BAYS).map(([name, bay], i) => { const el = root.querySelector(`.${name}`), [x, y, w, h, z] = bay.sign; hang(store, [x, y, w, h, z + .02], lettering(el.querySelector('h3').textContent, el.querySelector('.sign p').textContent), ['c03a28', 'fff4dc']); const panel = el.querySelector('.panel'); panel.style.zIndex = 4 - i; return {i, el, panel, stop: bay.stop, box: bay.panel}; });
     this.pack(cases); this.p = this.goal(); this.ready = true; this.fresh = true; wake();
   }
   pack(s) {   // the suitcases, with a tag for every skill
@@ -559,12 +559,13 @@ class Walk extends Stage {
     });
     if (atBelt || fresh) this.carousel(u, time, dt); (this.bags ??= this.root.querySelector('.cases')).classList.toggle('near', u > HOLD.belt[0] - .1 && u < HOLD.belt[1] + .08);
     // Looking straight ahead, so a panel facing the camera stays a plain rectangle and only needs moving and scaling.
-    const place = (el, panel, [bx, by, bw, bh, bz], from, near) => {
-      el.classList.toggle('near', near); if (!near && !fresh) return; const s = t / Math.max(.5, z - bz), s0 = t / (from - bz); if (fresh) { panel.style.width = `${bw * s0}px`; panel.style.height = `${bh * s0}px`; }
+    // It stays on its stand until it has left the picture, and fades with the walk, not on a timer.
+    const place = (el, panel, [bx, by, bw, bh, bz], from, near, show) => {
+      el.classList.toggle('near', near); const s = t / Math.max(.5, z - bz), s0 = t / (from - bz), mid = this.w / 2 + (bx - x) * s - ox * this.w, o = z - bz > .5 && Math.abs(mid - this.w / 2) < (this.w + bw * s) / 2 ? clamp(show) : 0, was = panel.shown; if (o !== was) panel.style.opacity = panel.shown = o; if (!o && !was && !fresh) return; if (fresh) { panel.style.width = `${bw * s0}px`; panel.style.height = `${bh * s0}px`; }
       panel.style.transform = `translate(${(this.w / 2 + (bx - bw / 2 - x) * s - ox * this.w).toFixed(1)}px,${(this.h / 2 - (by + bh / 2 - y) * s - oy * this.h).toFixed(1)}px) scale(${(s / s0).toFixed(4)})`;
     };
-    const from = BOARD + this.reach.board, map = this.metro ??= this.root.querySelector('.metro'), seen = 2 * this.half * c.aspect * this.reach.board; place(map, map, [0, 8.35, Math.min(15.6, seen - .3), 6.4, BOARD], from, z < BELT + 5 && u < HOLD.board[1] + .5);
-    for (const {i, el, panel, stop, box} of this.hung) place(el, panel, box, stop[1], Math.abs(q - i - 1) < .36 && into < .97);
+    const from = BOARD + this.reach.board, map = this.metro ??= this.root.querySelector('.metro'), seen = 2 * this.half * c.aspect * this.reach.board; place(map, map, [0, 8.35, Math.min(15.6, seen - .3), 6.4, BOARD], from, z < BELT + 5 && u < HOLD.board[1] + .5, (BELT + 5 - z) / 2.5);
+    for (const {i, el, panel, stop, box} of this.hung) place(el, panel, box, stop[1], Math.abs(q - i - 1) < .36 && into < .97, Math.min((q - i - .5) / .22, (1 - into) / .1));
     return true;
   }
   carousel(u, time, dt) {
