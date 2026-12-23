@@ -78,12 +78,12 @@ card?.addEventListener('click', e => { if (e.target === card || e.target.closest
 // Your own shots go here, for example {src: 'photos/harbour.webp', title: 'Harbour, 7 am'}. Until then the camera photographs the train ride.
 const PHOTOS = [];
 const prints = $('.prints'); let shot = 0, busy = false;
-async function takePrint() {
+async function takePrint(pressed) {   // only a real press sets off the camera flash
   if (busy) return; busy = true; const n = shot++, own = PHOTOS[n % PHOTOS.length], fig = document.createElement('figure'), cap = document.createElement('figcaption'); let pic;
   if (own) { pic = new Image(); pic.src = own.src; pic.alt = own.title; pic.className = 'own'; cap.textContent = own.title; }
   else { const p = [.12, .47, .9, .3, .62, .8, .02][n % 7]; let g; [pic, g] = paper(520, 520); await document.fonts.ready; cap.textContent = (await view(g, 0, 0, 520, 520, p)).name; }
   const frame = document.createElement('div'); frame.append(pic); fig.append(frame, cap); const spots = [[4, 6, -7], [40, 0, 5], [20, 30, -3], [52, 32, 8]][n % 4]; fig.style.cssText = `left:${spots[0]}%;top:${spots[1]}%;--tilt:${spots[2]}deg`;
-  prints.append(fig); if (prints.children.length > 4) prints.firstElementChild.remove(); prints.closest('.corner').classList.remove('flash'); void prints.offsetWidth; prints.closest('.corner').classList.add('flash'); setTimeout(() => { busy = false; }, 350);
+  prints.append(fig); if (prints.children.length > 4) prints.firstElementChild.remove(); if (pressed) { prints.closest('.corner').classList.remove('flash'); void prints.offsetWidth; prints.closest('.corner').classList.add('flash'); } setTimeout(() => { busy = false; }, 350);
 }
 if (prints) { onTap($('.c-photo .sticker'), takePrint); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); takePrint().then(() => setTimeout(takePrint, 700)); } }, {threshold: .4}).observe(prints); }
 
