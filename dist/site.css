@@ -143,5 +143,6 @@ html [data-boat=internship-tracker]{background-image:url(assets/boat-internship-
 .black [data-boat=internship-tracker]{background-image:url(assets/boat-internship-tracker-black.webp)}
 .black.night [data-boat=internship-tracker]{background-image:url(assets/boat-internship-tracker-black-night.webp)}
 @media(max-width:800px){.project-body .project-opening{display:block}.project-opening>.boat-picture{margin-top:26px}}
-/* One logo everywhere: the mark stands clear of the f */
-header :is(.logo,.logo:hover){white-space:nowrap}header.standard-nav .logo span,.project-body .logo span{display:inline-block;font:600 .4em/1 var(--face);letter-spacing:0;margin-left:.42em;vertical-align:.98em}
+/* The sunflower leads the name on every page, and turns when you point at it */
+header .logo{white-space:nowrap}header.standard-nav .logo img,.project-body .logo img{display:inline-block;width:1.12em;height:1.12em;vertical-align:-.2em;margin-right:.24em;transition:rotate .9s var(--glide)}header .logo:hover img{rotate:60deg}
+@media(prefers-reduced-motion:reduce){header .logo img{transition:none!important}}

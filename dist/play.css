@@ -196,3 +196,4 @@ header.standard-nav .quick{display:inline-flex;align-items:center;gap:9px}.quick
 #project-dialog .sheet :is(.paper>h2,.chart h2){display:block!important;position:static;clip-path:none;width:auto;height:auto}
 /* What shows when the page bounces past its top or end: the ink of the scene there */
 body{background:var(--blue)}.night body{background:var(--dusk,#0a1550)}
+.ticket .cv-soon{padding:4px 0;opacity:.7}
