@@ -4,3 +4,4 @@
 button.thing,.snap,.corner-tools,.ticket-stub,.screen,.court,.pad{display:none!important}.ticket{clip-path:none!important;transform:none!important}
 .cases,.train{display:none!important}.line{stroke-dashoffset:0!important}
 .black .lens .hero.desk{filter:grayscale(1) contrast(1.25)}
+.thing span{opacity:1!important;animation:none!important}

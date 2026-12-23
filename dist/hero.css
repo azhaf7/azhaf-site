@@ -269,3 +269,7 @@ section[tabindex="-1"]{outline:0}
 /* Labels wait for a hover or keyboard focus; touch screens can't hover, so they keep them */
 @media (hover:hover){.is-live .thing span{opacity:0;pointer-events:none;transition:opacity .2s,transform .35s cubic-bezier(.16,1,.3,1)}.is-live .thing:is(:hover,:focus-visible){z-index:3}.is-live .thing:is(:hover,:focus-visible) span{opacity:1;pointer-events:auto}}
 @media (prefers-reduced-motion:reduce){.is-live .thing span{transition:none}}
+/* While the desk loads the labels stay hidden; they step in as plain links only if 3D is off or still missing after 12s */
+@media (hover:hover){html:not(.no-3d) .thing span{opacity:0}}
+html:not(.no-3d) .desk:not(.is-live) .thing span{animation:label-late .3s 12s both}
+@keyframes label-late{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
