@@ -108,7 +108,7 @@ def copenhagen():
     win, fr, trim, stone, door = mat("w",(70,90,110),.1,coat=1), mat("f",(240,236,226),.6), mat("t",(226,216,198),.7), mat("s",(120,112,104),.9,bump=.5,scale=20), mat("d",(34,64,54),.4)
     tile = mat("r",(188,84,44),.75,bump=.9,scale=14); brick = mat("b",(140,74,54),.9); leaf = mat("l",(70,104,44),.9,bump=.6,scale=9)
     x=-3.3
-    for i,(w,h,c,gable) in enumerate(((1.55,2.5,(200,62,44),1),(1.65,2.6,(232,166,52),0),(1.45,2.75,(82,132,112),1),(1.95,2.45,(124,152,180),0))):
+    for i,(w,h,c,gable) in enumerate(((1.55,2.5,(200,62,44),1),(1.65,2.6,(232,166,52),0),(1.45,2.75,(82,132,112),1),(1.95,2.45,(214,160,120),0))):
         m=mat(f"h{i}",c,.85,bump=.25,scale=30); cx=x+w/2; box(m,(cx,0,h/2),(w-.01,1.9,h),.01); box(stone,(cx,-.03,.1),(w,1.9,.2),.01); box(trim,(cx,-.02,h),(w+.02,1.98,.08),.02)
         if gable: g=1.05; mesh(m,[(x,-.95,h),(x+w,-.95,h),(cx,-.95,h+g),(x,.9,h),(x+w,.9,h),(cx,.9,h+g)],[(0,1,2),(5,4,3)],False); rf=[(x-.06,-1.03,h-.02),(cx,-1.03,h+g+.05),(x+w+.06,-1.03,h-.02),(x-.06,.95,h-.02),(cx,.95,h+g+.05),(x+w+.06,.95,h-.02)]; o=mesh(tile,rf,[(0,1,4,3),(1,2,5,4)],False)
         else: g=1.0; o=mesh(tile,[(x-.02,-1.05,h),(x+w+.02,-1.05,h),(x+w+.02,0,h+g),(x-.02,0,h+g),(x+w+.02,1.0,h),(x-.02,1.0,h)],[(0,1,2,3),(3,2,4,5)],False); mesh(m,[(x,-.95,h),(x,.95,h),(x,0,h+g-.05),(x+w,-.95,h),(x+w,.95,h),(x+w,0,h+g-.05)],[(0,2,1),(3,4,5)],False)
@@ -155,6 +155,26 @@ def lamp():
     shade, arm = mat("s",(214,70,48),.4), mat("a",(70,72,78),.4)
     cyl(shade,(0,0,.12),.85,.24,bevel=.05); tube(arm,[(0,0,.2),(0,0,.4),(-.55,0,2.6),(-.55,0,2.62)],.07); cyl(arm,(-.55,0,2.62),.16,.3,"Y"); tube(arm,[(-.55,0,2.62),(-.5,0,2.66),(1.0,0,4.3),(1.05,0,4.35)],.07); cyl(arm,(1.05,0,4.35),.14,.3,"Y")
     e=.5; o=cyl(shade,(1.05+.42*math.sin(e),0,4.35-.42*math.cos(e)),.95,.95,r2=.24,bevel=.02); o.rotation_euler=(0,-e,0); o=cyl(mat("b",(255,226,150),.3),(1.05+.9*math.sin(e),0,4.35-.9*math.cos(e)),.8,.02); o.rotation_euler=(0,-e,0)
+def ink():   # a squat bottle of black ink with a quill standing in it
+    glass, label, black, cork, vane, spine = mat("g",(38,40,48),.2), mat("l",(250,242,224),.8), mat("k",(16,15,18),.3), mat("c",(190,140,88),.8), mat("v",(248,242,230),.7), mat("s",(214,190,150),.6)
+    box(glass,(0,0,.62),(1.7,1.4,1.2),.22); cyl(glass,(0,0,1.28),.62,.2,r2=.42,bevel=.03); cyl(glass,(0,0,1.45),.4,.26,bevel=.02); cyl(label,(0,0,1.57),.49,.12,bevel=.04); cyl(black,(0,0,1.635),.36,.02,bevel=0)
+    box(label,(0,-.71,.6),(1.2,.04,.78),.01); flat(black,[(0,.27),(.1,.08),(.17,-.06),(.15,-.19),(0,-.26),(-.15,-.19),(-.17,-.06),(-.1,.08)],[],.03,.004,(0,-.75,.58))
+    cyl(cork,(1.35,-.35,.2),.36,.4,r2=.3,bevel=.04); at=lambda t: Vector((.1+.75*t+.75*t*t,0,1.2+3.1*t-.35*t*t))
+    tube(spine,[at(t/12) for t in range(13)],.045)
+    n=30; side=lambda e:[(p.x+e*w*.95,p.z-e*w*.32-.0) for t in [.24+.76*k/n for k in range(n+1)] for p in [at(t)] for w in [(.44*math.sin(math.pi*min(1,((t-.24)/.76)**.7))**.6)*(1 if int((t-.24)/.76*n)%7 else .72)]]
+    a,b=side(-1),side(1); flat(vane,a+b[1:-1][::-1],[],.05,.006)
+def radio():   # switches the sound on
+    body, grille, trim, dark = mat("b",(196,84,58),.4), mat("g",(247,236,212),.6), mat("t",(236,206,140),.3), mat("d",(38,40,48),.4)
+    box(body,(0,0,1.05),(3.3,1.05,1.9),.24); [box(dark,(x,0,.06),(.4,.8,.12),.02) for x in (-1.1,1.1)]
+    cyl(trim,(-.72,-.53,1.02),.74,.06,"Y",bevel=.02); cyl(dark,(-.72,-.57,1.02),.65,.04,"Y",bevel=0); [box(grille,(-.72,-.6,1.02+z),(2*math.sqrt(.4-z*z),.03,.05),0) for z in (-.48,-.32,-.16,0,.16,.32,.48)]
+    box(grille,(.86,-.53,1.42),(1.16,.05,.5),.03); box(dark,(1.02,-.565,1.42),(.05,.03,.42),0); [box(dark,(.42+i*.22,-.565,1.3),(.025,.02,.12),0) for i in range(5)]
+    for x in (.56,1.16): cyl(trim,(x,-.58,.68),.23,.16,"Y",bevel=.03); box(dark,(x,-.67,.76),(.04,.02,.14),0)
+    tube(trim,[(-1.2,0,1.95),(-1.2,0,2.42),(1.2,0,2.42),(1.2,0,1.95)],.07); tube(trim,[(1.35,.3,1.95),(1.75,.3,2.9)],.035); cyl(trim,(1.75,.3,2.9),.08,.12)
+def clipboard():   # the short version of the site: everything on one sheet
+    board, paper, ink, metal = mat("b",(170,116,70),.7), mat("p",(252,246,232),.8), mat("k",(34,36,44),.6), mat("m",(200,196,186),.3,1)
+    box(board,(0,0,.06),(2.5,3.3,.12),.05); box(paper,(0,-.1,.14),(2.2,2.9,.03),.005); box(metal,(0,1.46,.2),(1.1,.34,.14),.05); cyl(metal,(0,1.6,.24),.16,.12,bevel=.03)
+    box(ink,(-.3,.94,.16),(1.4,.26,.02),0)
+    for i in range(4): y=.42-i*.5; box(ink,(-.8,y,.16),(.34,.34,.02),0); box(ink,(.2,y+.09,.16),(1.3,.1,.02),0); box(ink,(.02,y-.1,.16),(.94,.06,.02),0)
 def flaps():
     body, cell, ink = mat("b",(236,196,60),.4), mat("c",(34,36,42),.5), mat("w",(250,246,236),.5)
     box(body,(0,0,.8),(3.5,.9,1.5),.12); [box(cell,(x,.0,.03),(.4,.8,.08),.02) for x in (-1.2,1.2)]
@@ -173,7 +193,7 @@ def letter():
     for a,b in (((-1.22,.82),(0,-.12)),((1.22,.82),(0,-.12)),((-1.22,-.82),(-.28,.08)),((1.22,-.82),(.28,.08))): tube(line,[(a[0]+(b[0]-a[0])*t/4,a[1]+(b[1]-a[1])*t/4,.125) for t in range(5)],.014)
     cyl(stamp,(0,-.1,.15),.24,.07,bevel=.02)
 def window():
-    W,H=11,6.2; frame, wall, sky = mat("f",(244,238,224),.6), mat("w",(22,62,201),.9), mat("k",(178,212,238),1)
+    W,H=11,6.2; frame, wall, sky = mat("f",(244,238,224),.6), mat("w",(134,164,136),.9), mat("k",(178,212,238),1)
     flat(wall,[(-60,-30),(60,-30),(60,40),(-60,40)],[[(-W/2,0),(W/2,0),(W/2,H),(-W/2,H)]],.1,0); box(sky,(0,9,3),(40,.1,30),0)
     for x in (-W/2,W/2): box(frame,(x,-.1,H/2),(.34,.4,H+.34),.04)
     for x in (-W/6,W/6): box(frame,(x,-.05,H/2),(.16,.2,H),.02)
@@ -195,7 +215,7 @@ def tag():
 
 TONES=dict(case0=dict(b="mid",s="ink",m="paper"),case1=dict(b="dark",s="ink",m="paper"),case2=dict(b="light",s="ink",m="paper"),tag=dict(t="paper"),camera=dict(l="dark",c="paper",k="dark",g="ink",r="light"),film=dict(s="paper",k="dark",f="dark",w="paper"),laptop=dict(a="light",b="mid",t="paper",k="dark",s="ink",c="paper",p="dark"),
  padel=dict(q="ink",k="light",g="paper",h="dark",b="paper",w="ink"),sketchbook=dict(p="paper",c="dark",y="mid",g="ink",w="light",f="light",e="mid"),copenhagen=dict(w="ink",f="paper",t="paper",s="mid",d="ink",r="dark",b="mid",l="leaf",h0="mid",h1="paper",h2="dark",h3="light"),mountains=dict(snow="paper",rock="mid",meadow="leaf"),
- desk=dict(t="paper",s="light",k="dark"),lamp=dict(s="mid",a="paper",b="paper"),flaps=dict(b="light",c="ink",w="paper"),photo=dict(f="light",k="ink"),letter=dict(p="paper",l="ink",s="dark"),window=dict(f="paper",w="ink",k="paper"))
+ clipboard=dict(b="mid",p="paper",k="ink",m="light"),radio=dict(b="mid",g="paper",t="light",d="ink"),ink=dict(g="dark",l="paper",k="ink",c="mid",v="paper",s="mid"),desk=dict(t="paper",s="light",k="dark"),lamp=dict(s="mid",a="paper",b="paper"),flaps=dict(b="light",c="ink",w="paper"),photo=dict(f="light",k="ink"),letter=dict(p="paper",l="ink",s="dark"),window=dict(f="paper",w="ink",k="paper"))
 def build(file, names):
     bpy.ops.wm.read_factory_settings(use_empty=True); done=[]
     for name in names:
@@ -214,6 +234,6 @@ def build(file, names):
         print("PROP",name,sum(len(m.polygons) for ms in by.values() for m in ms))
     p=os.path.join(HERE,"..","dist","models",file+".glb"); bpy.ops.export_scene.gltf(filepath=p,export_format="GLB",export_texcoords=False,export_animations=False); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE,file+".blend")); print("BUILT",file,os.path.getsize(p)//1024,"KB")
 build("props", ("camera","film","laptop","padel","sketchbook","copenhagen","mountains"))
-build("desk", ("camera","laptop","sketchbook","copenhagen","desk","lamp","flaps","photo","letter","window","padel"))
+build("desk", ("camera","laptop","sketchbook","copenhagen","desk","lamp","ink","radio","clipboard","flaps","photo","letter","window","padel"))
 build("hobbies", ("camera","sketchbook","padel","film"))
 build("cases", ("case0","case1","case2","tag"))

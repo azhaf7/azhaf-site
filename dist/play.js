@@ -7,16 +7,25 @@ const placeAt = p => p < .33 ? 'Copenhagen' : p < .68 ? 'Øresund' : 'Kristianst
 // A press that was not a drag.
 const onTap = (el, fn) => { let at = null; el.addEventListener('pointerdown', e => { at = [e.clientX, e.clientY]; }); el.addEventListener('click', e => { if (e.detail && at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 6) return; fn(e); }); };
 
-// ─── Day and night ───
+// ─── Day and night, cobalt or black ink. Each spreads over the page from the thing you pressed ───
+const spread = (from, x, y, flip) => {
+  const r = from.getBoundingClientRect(); root.style.setProperty('--lx', `${r.left + r.width * x}px`); root.style.setProperty('--ly', `${r.top + r.height * y}px`);
+  if (calm.matches || !document.startViewTransition) return flip();
+  root.classList.add('lamp-switch'); document.startViewTransition(flip).finished.finally(() => root.classList.remove('lamp-switch'));
+};
 const lamp = $('.thing[data-thing=lamp]');
-const label = () => { if (lamp) { const on = root.classList.contains('night'); lamp.firstElementChild.textContent = on ? 'Back to day' : 'Switch to night'; $('meta[name=theme-color]').content = on ? '#0a1550' : '#163ec9'; } };
+const label = () => { if (lamp) { const on = root.classList.contains('night'); lamp.firstElementChild.textContent = on ? 'Back to day' : 'Switch to night'; $('meta[name=theme-color]').content = root.classList.contains('black') ? on ? '#12100e' : '#1d1a17' : on ? '#0a1550' : '#163ec9'; } };
 label();
 lamp?.addEventListener('click', () => {
   const on = !root.classList.contains('night'), flip = () => { root.classList.toggle('night', on); label(); window.scenes?.night(on); };
   try { sessionStorage.night = on ? 1 : 0; } catch {}
-  const r = lamp.getBoundingClientRect(); root.style.setProperty('--lx', `${r.left + r.width * .72}px`); root.style.setProperty('--ly', `${r.top + r.height * .3}px`);
-  if (calm.matches || !document.startViewTransition) return flip();
-  root.classList.add('lamp-switch'); document.startViewTransition(flip).finished.finally(() => root.classList.remove('lamp-switch'));
+  spread(lamp, .72, .3, flip);
+});
+const inkwell = $('.thing[data-thing=ink]'), penLabel = () => { if (inkwell) inkwell.firstElementChild.textContent = root.classList.contains('black') ? 'Blue ink' : 'Black ink'; };
+penLabel();
+inkwell?.addEventListener('click', () => {
+  const on = !root.classList.contains('black'); try { sessionStorage.black = on ? 1 : 0; } catch {}
+  spread(inkwell, .5, .3, () => { root.classList.toggle('black', on); label(); penLabel(); window.scenes?.ink(); });
 });
 
 // ─── Skills: the suitcase tags and the map share one selection ───
@@ -57,7 +66,7 @@ snap?.addEventListener('click', async () => {
   if (!calm.matches) { snap.classList.add('posted'); await new Promise(r => setTimeout(r, 620)); snap.classList.remove('posted'); }
   const p = +getComputedStyle($('.voyage')).getPropertyValue('--p') || 0, [c, g] = paper(1500, 1050); await document.fonts.ready;
   g.fillStyle = '#f7e8cf'; g.fillRect(0, 0, 1500, 1050); const {name} = await view(g, 50, 50, 1400, 800, p);
-  g.fillStyle = g.strokeStyle = '#163ec9'; g.textAlign = 'left'; g.font = '600 76px "Familjen Grotesk", sans-serif'; g.fillText(`Greetings from ${name}`, 50, 958);
+  g.fillStyle = g.strokeStyle = (root.classList.contains('black') ? '#1d1a17' : '#163ec9'); g.textAlign = 'left'; g.font = '600 76px "Familjen Grotesk", sans-serif'; g.fillText(`Greetings from ${name}`, 50, 958);
   g.font = '500 32px "Familjen Grotesk", sans-serif'; g.fillText('Azhaf Khan, www.azhaf.com', 52, 1008);
   g.translate(1330, 912); g.rotate(-.14); g.lineWidth = 4; for (const r of [84, 62]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } g.textAlign = 'center'; g.font = '600 25px "Familjen Grotesk", sans-serif';
   g.fillText(new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}), 0, 0); g.fillText(new Date().getFullYear(), 0, 28); for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = -250; x <= -92; x += 6) g.lineTo(x, -36 + i * 24 + Math.sin(x * .07) * 6); g.stroke(); }
@@ -133,11 +142,11 @@ if (court) {
 // ─── Hobbies: movies. The whole train ride as a very short film ───
 const screen = $('.screen');
 if (screen) {
-  const g = screen.getContext('2d'), W = screen.width, H = screen.height, go = $('.film-start'), corner = screen.closest('.corner'), CREAM = '#f7e8cf', INK = '#0a1550'; let run = 0;
+  const g = screen.getContext('2d'), W = screen.width, H = screen.height, go = $('.film-start'), corner = screen.closest('.corner'), CREAM = '#f7e8cf', INK = () => root.classList.contains('black') ? '#12100e' : '#0a1550'; let run = 0;
   const words = (t, y, size, fill = CREAM) => { g.fillStyle = fill; g.textAlign = 'center'; g.font = `600 ${size}px "Familjen Grotesk", sans-serif`; g.letterSpacing = `${-size * .045}px`; g.fillText(t, W / 2, y); g.letterSpacing = '0px'; };
-  const card = (a, b) => { g.fillStyle = INK; g.fillRect(0, 0, W, H); words(a, H * .54, 104); if (b) words(b, H * .68, 32); };
+  const card = (a, b) => { g.fillStyle = INK(); g.fillRect(0, 0, W, H); words(a, H * .54, 104); if (b) words(b, H * .68, 32); };
   const grain = () => { g.fillStyle = CREAM; g.globalAlpha = .5; for (let i = 0; i < 4; i++) if (Math.random() < .4) g.fillRect(Math.random() * W, 0, 1.2, H * Math.random()); for (let i = 0; i < 14; i++) g.fillRect(Math.random() * W, Math.random() * H, 2, 2); g.globalAlpha = 1; };
-  const leader = t => { const n = 3 - Math.floor(t), f = t % 1; g.fillStyle = CREAM; g.fillRect(0, 0, W, H); g.fillStyle = INK; g.globalAlpha = .2; g.beginPath(); g.moveTo(W / 2, H / 2); g.arc(W / 2, H / 2, W, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.fill(); g.globalAlpha = 1; g.strokeStyle = INK; g.lineWidth = 4; for (const r of [180, 205]) { g.beginPath(); g.arc(W / 2, H / 2, r, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); words(n, H / 2 + 88, 250, INK); };
+  const leader = t => { const n = 3 - Math.floor(t), f = t % 1; g.fillStyle = CREAM; g.fillRect(0, 0, W, H); g.fillStyle = INK(); g.globalAlpha = .2; g.beginPath(); g.moveTo(W / 2, H / 2); g.arc(W / 2, H / 2, W, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.fill(); g.globalAlpha = 1; g.strokeStyle = INK(); g.lineWidth = 4; for (const r of [180, 205]) { g.beginPath(); g.arc(W / 2, H / 2, r, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); words(n, H / 2 + 88, 250, INK()); };
   const rest = () => document.fonts.ready.then(() => { if (!run) card('The Crossing', 'A very short film'); }); rest();
   async function play() {
     if (run) { run = 0; return; } const me = run = performance.now(); corner.classList.add('rolling'); go.textContent = 'Stop'; await ride(0, true); const t0 = performance.now();
@@ -154,4 +163,45 @@ stub?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(text); note.textContent = 'My details are on your clipboard.'; } catch { note.textContent = 'Your browser blocked copying. The links on the ticket still work.'; return; }
   ticket.classList.add('torn'); setTimeout(() => { ticket.classList.remove('torn'); }, 2600);
 });
+
+// ─── Copenhagen's weather, on the ride, the street, the bay and outside the window. ?weather=rain, snow or fog previews one ───
+let wet = false;
+{
+  const show = (code, temp, wind) => {
+    const kind = code === 45 || code === 48 ? 3 : code >= 71 && code <= 77 || code === 85 || code === 86 ? 2 : code >= 51 ? 1 : 0, heavy = code < 60 ? .4 : /^(61|71|80|85)$/.test(code) ? .65 : 1; wet = kind === 1; root.classList.toggle('falling', kind === 1 || kind === 2);
+    const word = kind === 3 ? 'foggy' : kind === 2 ? 'snowing' : kind === 1 ? code < 60 ? 'drizzling' : code >= 95 ? 'stormy' : 'raining' : code === 3 ? 'cloudy' : code ? 'partly cloudy' : 'clear';
+    const el = $('.weather'); if (el) el.textContent = `, ${Math.round(temp)}° and ${word}`; const tell = () => window.scenes?.weather({kind, heavy, wind}); window.scenes ? tell() : addEventListener('load', tell);
+  };
+  const ask = async () => { try { const {current: c} = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.68&longitude=12.57&current=temperature_2m,weather_code,wind_speed_10m', {signal: AbortSignal.timeout(8000)})).json(); show(c.weather_code, c.temperature_2m, c.wind_speed_10m); } catch {} };   // no answer: it stays dry
+  const trial = {rain: [63, 9, 22], snow: [73, -1, 12], fog: [45, 4, 3]}[new URLSearchParams(location.search).get('weather')];
+  if (trial) show(...trial); else { ask(); setInterval(ask, 9e5); }
+}
+
+// ─── Sound, made on the spot rather than downloaded. Off until the radio is pressed ───
+const radio = $('.thing[data-thing=radio]');
+if (radio && window.AudioContext) {
+  const mute = document.createElement('button'); mute.type = 'button'; mute.className = 'mute'; mute.textContent = 'Mute'; mute.hidden = true; document.body.append(mute);
+  let ctx, out, beds, on = false, was = {}, beat = 0;
+  const top = s => { const el = $(s); return el ? -el.getBoundingClientRect().top / innerHeight : -99; }, ramp = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  const ring = (notes, vol = .16, gap = .24, long = 1.4) => notes.forEach((f, i) => [[1, 1], [2.76, .22]].forEach(([k, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .03 + i * gap; o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + long); o.connect(g).connect(out); o.start(t); o.stop(t + long); }));
+  const build = () => {
+    ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); const n = ctx.sampleRate * 5;
+    const noise = brown => { const b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; d[i] = brown ? (v = (v + .02 * w) / 1.02) * 3.5 : w; } for (let i = 0; i < 4000; i++) d[n - 4000 + i] = d[n - 4000 + i] * (1 - i / 4000) + d[i] * i / 4000 * (i / 4000); return b; }, soft = noise(true), hiss = noise(false);
+    const bed = (buffer, type, freq, swell = 0, rate = .2) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), w = ctx.createGain(), g = ctx.createGain(); s.buffer = buffer; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = 0; s.connect(f).connect(w).connect(g).connect(out); s.start(0, Math.random() * 4); if (swell) { const l = ctx.createOscillator(), d = ctx.createGain(); l.frequency.value = rate; d.gain.value = swell; l.connect(d).connect(w.gain); l.start(); } return g; };
+    beds = {train: bed(soft, 'lowpass', 260), canal: bed(soft, 'bandpass', 700, .5, .33), sea: bed(soft, 'lowpass', 900, .6, .11), rain: bed(hiss, 'highpass', 2600)};
+    // Rails under the train, a slow tune from the radio.
+    setInterval(() => { if (!on || document.hidden) return; beat++; if (was.train > .1 && beat % 4 < 2) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = soft; f.type = 'bandpass'; f.frequency.value = beat % 4 ? 190 : 240; g.gain.setValueAtTime(.9 * was.train, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 4, .14); } if (was.desk > .3 && beat % 2 && Math.random() < .75) ring([[262, 330, 392, 440, 523, 659][Math.random() * 6 | 0]], .07 * was.desk, 0, 1.8); }, 230);
+  };
+  const listen = () => {
+    if (!on) return; const inside = document.body.classList.contains('in-shop'), hall = top('#skills'), shop = top('#hobbies'), shore = top('.shore'), now = {inside, hall, shop, desk: 1 - ramp(scrollY / innerHeight, .3, 1)};
+    now.train = ramp(top('.voyage'), -.4, .3) * (1 - ramp(hall, -.2, .5)); const street = ramp(top('#work'), -1.2, -.2) * (1 - ramp(shop, .3, .8)) * (inside ? .25 : 1), bay = ramp(shore, .2, .9);
+    if (was.hall < .6 && hall >= .6 && hall < 2) ring([659, 523, 784]); if (was.shop < .45 && shop >= .45 && shop < 2 || was.inside === false && inside) ring([1319, 1047], .1, .3, 1.1);
+    const set = (k, v) => beds[k].gain.setTargetAtTime(v, ctx.currentTime, .35); set('train', .55 * now.train); set('canal', .5 * street); set('sea', .6 * bay); set('rain', wet ? .05 * Math.max(now.desk * .4, now.train, street, bay) : 0); was = now;
+  };
+  const turn = v => { if (!ctx) build(); on = v; was = {}; ctx.resume(); out.gain.setTargetAtTime(v ? .8 : 0, ctx.currentTime, .15); mute.hidden = !v; radio.setAttribute('aria-pressed', v); radio.firstElementChild.textContent = v ? 'Sound off' : 'Sound on'; if (v) { ring([523, 784], .1); listen(); } else setTimeout(() => { if (!on) ctx.suspend(); }, 900); };
+  radio.addEventListener('click', () => turn(!on)); mute.addEventListener('click', () => { turn(false); });
+  let queued = false; addEventListener('scroll', () => { if (on && !queued) { queued = true; requestAnimationFrame(() => { queued = false; listen(); }); } }, {passive: true});
+  new MutationObserver(listen).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  document.addEventListener('visibilitychange', () => { if (on) document.hidden ? ctx.suspend() : ctx.resume(); });
+} else if (radio) radio.hidden = true;
 })();

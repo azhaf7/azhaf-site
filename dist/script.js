@@ -36,11 +36,61 @@ function buildStickerHitArea(button){const img=button.querySelector('img');if(!i
 stickers.forEach(s=>{s.classList.add('shape-loading');const img=s.querySelector('img');if(img.complete)buildStickerHitArea(s);else img.addEventListener('load',()=>buildStickerHitArea(s),{once:true})});
 addEventListener('resize',()=>stickers.forEach(buildStickerHitArea));
 const projectDialog=document.querySelector('#project-dialog');
-let projectTrigger=null;
-document.querySelectorAll('.project-open').forEach(link=>link.addEventListener('click',event=>{const html=projectDetails[link.getAttribute('href')];if(!html)return;event.preventDefault();projectTrigger=link;projectDialog.querySelector('.window-title').textContent=link.closest('.project').querySelector('h3').textContent;document.querySelector('#dialog-content').innerHTML=html;projectDialog.showModal();document.body.classList.add('dialog-open');projectDialog.querySelector('.dialog-scroll').scrollTop=0;projectDialog.querySelector('.dialog-close').focus()}));
-projectDialog.querySelector('.dialog-close').addEventListener('click',()=>projectDialog.close());
-projectDialog.addEventListener('click',event=>{if(event.target===projectDialog){const r=projectDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)projectDialog.close()}});
-projectDialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');projectTrigger?.focus({preventScroll:true})});
+const dialogContent=document.querySelector('#dialog-content');
+// One board per boat, in the order of the projects. Each works like the project it describes.
+const BOARDS=[
+ {kind:'report',line:'An Android app for reporting issues at work.',steps:[['Open','Report it','Pick a category, add photos and send it from your phone.'],['In progress','Talk it through','Every report has its own private conversation with the administrators.'],['Resolved','Close it','Filter reports by status and follow each one until it’s sorted.']],built:'Native Android in Kotlin and Jetpack Compose. Node.js, Express and PostgreSQL behind it.'},
+ {kind:'planner',line:'A shared task list that keeps a team up to date.',steps:[['Start with an idea','Start with an idea','AI assistance turns a rough idea into a list of tasks.'],['Bring in the team','Bring in the team','Shared workspaces, with permissions for who gets access.'],['Plan the week','Plan the week','See the same work as a calendar or as a task list.'],['Stay in sync','Stay in sync','Everyone’s changes show up for the whole team, through Firebase.']],built:'Blazor screens in a WPF desktop app, written in C# on .NET 8. Firebase for data and sign-in.'},
+ {kind:'hotel',line:'A place to find a room, book a stay, and pay online.',steps:[['101','Find a room','Browse the rooms and see which ones are available.'],['102','Book and pay','Make a reservation and pay through Stripe.'],['103','Sign in','Guests and staff each get access to their own areas.'],['104','Run the desk','Staff manage rooms and bookings from an admin dashboard.']],built:'React in front, Node.js and Express behind. Supabase for data, JWT for access, Stripe for payments.'},
+ {kind:'jobs',line:'Keep track of applications, companies, and interviews in one place.',steps:[['Wishlist','Save the good ones','Keep each role together with its company and contacts.'],['Applied','See everything','Switch between a Kanban board and a sortable table, or search by role or company.'],['Interview','Prepare','Interview rounds stay connected to the application they belong to.'],['Offer','Know how it’s going','Stage counts, offers and response rate, by company.']],built:'React and Vite in front, Node.js and Express behind, MongoDB Atlas for data.'}];
+function makeBoard({kind,line,steps,built},name,page,source){
+ const b=document.createElement('section');b.className='board';b.setAttribute('aria-label',name);
+ b.innerHTML=`<div class="board-face ${kind}"><h2 id="dialog-title">${name}</h2><p class="line">${line}</p><div class="play"><div class="steps" role="tablist" aria-label="${name}, step by step">${steps.map(([tab],i)=>`<button type="button" role="tab" id="step-${i}" aria-controls="step-card"><i aria-hidden="true"></i><span>${tab}</span></button>`).join('')}</div><div class="card" id="step-card" role="tabpanel"><h3></h3><p></p>${kind==='report'?'<b class="verdict" aria-hidden="true"></b>':''}</div></div><p class="built"><strong>Built with</strong> ${built}</p><p class="board-links">${source?`<a class="text-link" href="${source.href}" target="_blank" rel="noopener">${source.textContent.replace(/\s*↗/,'')}</a>`:''}<a class="more" href="${page}">Unroll the chart</a></p></div>`;
+ const tabs=[...b.querySelectorAll('[role=tab]')],card=b.querySelector('.card'),face=b.firstElementChild;
+ b.pick=n=>{
+  n=Math.min(tabs.length-1,Math.max(0,n));b.step=n;face.style.setProperty('--n',n);tabs.forEach((t,i)=>{t.setAttribute('aria-selected',i===n);t.tabIndex=i===n?0:-1;t.classList.toggle('done',i<=n)});
+  card.setAttribute('aria-labelledby',`step-${n}`);card.children[0].textContent=steps[n][1];card.children[1].textContent=steps[n][2];const stamp=card.querySelector('.verdict');if(stamp)stamp.textContent=steps[n][0];
+  card.classList.remove('fresh');void card.offsetWidth;card.classList.add('fresh');
+ };
+ tabs.forEach((t,i)=>t.addEventListener('click',()=>b.pick(i)));b.pick(0);return b;
+}
+let projectTrigger=null,goingTo=0;
+document.querySelectorAll('.project-open').forEach((link,i)=>link.addEventListener('click',event=>{
+ const html=projectDetails[link.getAttribute('href')];if(!html)return;event.preventDefault();projectTrigger=link;dialogContent.innerHTML=html;
+ // In 3D you step aboard and the details hang below deck; without it they open in a side sheet.
+ const inside=walk.classList.contains('open')&&BOARDS[i]&&window.scenes?.visit(0,true);projectDialog.classList.toggle('inside',!!inside);
+ projectDialog.querySelector('.window-title').textContent=link.closest('.project').querySelector('h3').textContent;
+ if(inside){
+  document.body.classList.add('in-shop');
+  const board=makeBoard(BOARDS[i],projectDialog.querySelector('.window-title').textContent,link.getAttribute('href'),dialogContent.querySelector('.project-source a')),leave=document.createElement('button');leave.type='button';leave.className='leave';leave.textContent='Back to the quay';
+  dialogContent.replaceChildren(board,leave);
+ }
+ projectDialog.showModal();document.body.classList.add('dialog-open');projectDialog.querySelector('.dialog-scroll').scrollTop=0;
+ if(inside)showBoard(1);else projectDialog.querySelector('.dialog-close').focus();
+}));
+async function showBoard(n){   // 1 steps aboard and lets the board down, 0 pulls it up and steps off
+ if(n===goingTo)return;goingTo=n;unroll(false);const board=dialogContent.querySelector('.board');board.classList.remove('down');if(n)dialogContent.querySelector('.leave').focus({preventScroll:true});
+ await window.scenes.visit(n);if(goingTo!==n)return;if(!n)return projectDialog.close();board.classList.add('down');board.querySelector('[aria-selected=true]').focus({preventScroll:true});
+}
+// The full details are a sea chart, unrolled across the cabin in place of the board.
+function unroll(open){
+ const board=dialogContent.querySelector('.board'),leave=dialogContent.querySelector('.leave');let sheet=dialogContent.querySelector('.sheet');
+ if(!open){if(!sheet)return false;sheet.classList.remove('open');sheet.addEventListener('transitionend',()=>sheet.remove(),{once:true});setTimeout(()=>sheet.remove(),900);leave.textContent='Back to the quay';if(goingTo){board.classList.add('down');board.querySelector('.more').focus({preventScroll:true})}return true}
+ if(sheet)return;const name=board.getAttribute('aria-label'),more=board.querySelector('.more');sheet=document.createElement('div');sheet.className='sheet';sheet.innerHTML=`<i></i><div class="paper"><h2>${name}</h2><p class="chart-lead">${board.querySelector('.line').textContent}</p></div><i></i>`;
+ sheet.children[1].append(makeChart(projectDetails[more.getAttribute('href')],name));dialogContent.append(sheet);board.classList.remove('down');leave.textContent='Roll up the chart';void sheet.offsetWidth;sheet.classList.add('open');sheet.querySelector('[role=tab]').focus({preventScroll:true});
+}
+const closeProject=()=>projectDialog.classList.contains('inside')?showBoard(0):projectDialog.close();
+projectDialog.querySelector('.dialog-close').addEventListener('click',closeProject);
+projectDialog.addEventListener('cancel',event=>{if(projectDialog.classList.contains('inside')&&goingTo){event.preventDefault();unroll(false)||showBoard(0)}});
+projectDialog.addEventListener('click',event=>{
+ if(event.target.closest('.leave'))return unroll(false)||showBoard(0);if(event.target.closest('.more')&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey){event.preventDefault();return unroll(true)}
+ if(event.target===projectDialog&&!projectDialog.classList.contains('inside')){const r=projectDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)projectDialog.close()}});
+projectDialog.addEventListener('keydown',event=>{const by={ArrowRight:1,ArrowLeft:-1}[event.key];if(by&&goingTo&&projectDialog.classList.contains('inside')){const board=dialogContent.querySelector('.board.down');if(!board)return;event.preventDefault();board.pick(board.step+by);board.querySelector('[aria-selected=true]').focus({preventScroll:true})}});
+// Drag anywhere off the boards to turn the project on its stand.
+projectDialog.addEventListener('pointerdown',event=>{
+ if(goingTo!==1||!projectDialog.classList.contains('inside')||event.target.closest('.board,.sheet,button'))return;let x=event.clientX;projectDialog.classList.add('turning');
+ const move=e=>{window.scenes.spin((e.clientX-x)*.011);x=e.clientX},stop=()=>{projectDialog.classList.remove('turning');removeEventListener('pointermove',move);removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop)};addEventListener('pointermove',move);addEventListener('pointerup',stop);addEventListener('pointercancel',stop)});
+projectDialog.addEventListener('close',()=>{if(projectDialog.classList.contains('inside')){goingTo=0;window.scenes.visit(0,true)}document.body.classList.remove('dialog-open','in-shop');projectTrigger?.focus({preventScroll:true})});
 // A single, staggered arrival; interactions always take priority over animation.
 stickers.forEach((sticker,index)=>{
  const img=sticker.querySelector('img');
@@ -71,10 +121,12 @@ document.querySelector('#shutter')?.addEventListener('click',()=>{
  (function step(now){const t=clamp01((now-start)/2100);scrollTo({top:from+(to-from)*smooth(t),behavior:'instant'});if(t<1&&!halted)requestAnimationFrame(step);else{removeEventListener('wheel',halt);removeEventListener('touchstart',halt)}})(start);
 });
 // The desk: picking an object leans into it, then dissolves into its section.
+addEventListener('pageshow',e=>{if(e.persisted){delete heroSection?.dataset.into;travelling=false}});   // back from Quick view
 document.querySelectorAll('a.thing').forEach(link=>link.addEventListener('click',e=>{
  if(reduced.matches||!heroSection.classList.contains('is-live')||e.metaKey||e.ctrlKey||e.shiftKey)return;
  e.preventDefault();if(travelling)return;travelling=true;heroSection.dataset.into=link.dataset.thing;
  const arrive=()=>{const section=document.querySelector(link.hash);section.scrollIntoView({behavior:'instant'});history.pushState(null,'',link.hash);section.tabIndex=-1;section.focus({preventScroll:true});delete heroSection.dataset.into;travelling=false;updatePage()};
+ if(!link.hash){setTimeout(()=>{location.href=link.href},900);return}   // the browser dissolves between the two pages (site.css)
  setTimeout(()=>document.startViewTransition?document.startViewTransition(arrive):arrive(),780);
 }));
 // Autofocus: the brackets lock on to whichever sticker is being looked at.
@@ -87,59 +139,48 @@ addEventListener('load',()=>{colourPhoto.src=colourPhoto.dataset.src;if(!reduced
 }
 
 // Two-ink sections: the navigation takes the colour of whatever is beneath it.
-const header=document.querySelector('.standard-nav'),workSection=document.querySelector('.work'),projects=[...document.querySelectorAll('.project')],indexLinks=[...document.querySelectorAll('.work-index a')],boardTilt=document.querySelector('.board-tilt'),legs=[...document.querySelectorAll('.leg')];
-let pageFrame=0,currentProject=0;
+const header=document.querySelector('.standard-nav'),workSection=document.querySelector('.work'),projects=[...document.querySelectorAll('.project')],indexLinks=[...document.querySelectorAll('.work-index a')],voyage=document.querySelector('.voyage'),voyageStage=voyage.firstElementChild,walk=document.querySelector('.walk'),legs=[...document.querySelectorAll('.leg')];
+let pageFrame=0;
+// Work is one stop however many projects there are: window.berth counts along the line of boats and scenes.js sails them in.
+window.berth=0;const moored=()=>(berth%projects.length+projects.length)%projects.length;
+function sail(by){window.berth+=by;updatePage();const list=document.querySelector('.work-index'),a=indexLinks[moored()];list.scrollTo({left:a.offsetLeft-(list.clientWidth-a.offsetWidth)/2,behavior:reduced.matches?'auto':'smooth'})}
+function callIn(hash){const n=+(/^#work-(\d+)$/.exec(hash)?.[1]||0)-1;if(!projects[n])return;const half=projects.length/2;let by=n-moored();if(by>half)by-=projects.length;if(by<-half)by+=projects.length;if(by)sail(by)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#work-"]');if(!a)return;callIn(a.getAttribute('href'));if(a.closest('.work-index')&&walk.classList.contains('open'))e.preventDefault()},true);
+document.querySelectorAll('.quay button').forEach((b,i)=>b.addEventListener('click',()=>sail(i?1:-1)));
+document.querySelector('.quay').addEventListener('keydown',e=>{const by={ArrowRight:1,ArrowLeft:-1}[e.key];if(!by)return;e.preventDefault();sail(by);if(e.target.closest('.work-index'))indexLinks[moored()].focus({preventScroll:true})});
+addEventListener('hashchange',()=>callIn(location.hash));
 function updatePage(){
  pageFrame=0;updateHero();
- const r=workSection.getBoundingClientRect(),p=Math.min(3.999,Math.max(0,-r.top/(r.height-innerHeight)*4));
- const n=Math.min(3,Math.floor(p+.1));
- if(n!==currentProject){currentProject=n;projects.forEach((el,i)=>el.classList.toggle('is-active',i===n))}
- indexLinks.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
- workSection.dataset.over=projects[n].dataset.ink;
- {const q=p+.22,s=Math.min(1,(q%1)/.27);workSection.style.setProperty('--at',q<1?0:Math.min(3,Math.floor(q)-1+s*s*(3-2*s)).toFixed(3))}
- let over='';document.querySelectorAll('[data-over]').forEach(el=>{const b=el.getBoundingClientRect();if(b.top<=40&&b.bottom>40)over=el.dataset.over});
- header.dataset.over=heroCovers()?'':over;
- const w=workSection.getBoundingClientRect();header.classList.toggle('over-work',w.top<=40&&w.bottom>40);
- legs.forEach(leg=>{const b=leg.getBoundingClientRect();leg.firstElementChild.classList.toggle('on',leg.classList.contains('leg-bridge')?b.top<innerHeight*-.12&&b.bottom>innerHeight*.98:b.top<innerHeight*.16&&b.bottom>innerHeight*.7)});
- if(boardTilt&&!reduced.matches){
-  const b=boardTilt.getBoundingClientRect();boardTilt.style.setProperty('--tilt',Math.max(0,Math.min(1,(b.top-innerHeight*.3)/(innerHeight*.6))).toFixed(3));
+ const open=walk.classList.contains('open');let gone=false;
+ if(open){
+  // The ride dissolves into the carriage, the card shows while you stand on the quay (see QUAY in scenes.js), and the cinema screen dissolves into the bay.
+  const u=walk.firstElementChild.offsetHeight,k=-walk.getBoundingClientRect().top/u,out=k-(walk.offsetHeight/u-2);
+  voyageStage.style.opacity=k>0?1-smooth(clamp01((k-.44)/.18)):'';voyage.style.visibility=k>.63?'hidden':'';voyage.classList.toggle('boarding',k>.015);
+  gone=out>.6;walk.style.opacity=out>.28?1-smooth(clamp01((out-.28)/.31)):'';walk.style.visibility=gone?'hidden':'';if(out>.4)document.querySelector('.contact-copy').classList.add('seen');
+  const p=-workSection.getBoundingClientRect().top/u,quay=p>.85&&p<2.4,on=quay?moored():-1;
+  projects.forEach((el,i)=>el.classList.toggle('is-active',i===on));workSection.querySelector('.work-copy').classList.toggle('on',quay);indexLinks.forEach((a,i)=>i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  }
+ let over='';document.querySelectorAll('[data-over]').forEach(el=>{if(open&&(gone?walk.contains(el):el.classList.contains('contact')))return;const b=el.getBoundingClientRect();if(b.top<=40&&b.bottom>40)over=el.dataset.over});
+ header.dataset.over=heroCovers()?'':over;
+ legs.forEach(leg=>{const b=leg.getBoundingClientRect();leg.firstElementChild.classList.toggle('on',leg.classList.contains('leg-bridge')?b.top<innerHeight*-.12&&b.bottom>innerHeight*.98:b.top<innerHeight*.16&&b.bottom>innerHeight*.7)});
 }
 const queuePage=()=>{if(!pageFrame)pageFrame=requestAnimationFrame(updatePage)};
-addEventListener('scroll',queuePage,{passive:true});addEventListener('resize',queuePage);addEventListener('pageshow',queuePage);updatePage();
+addEventListener('scroll',queuePage,{passive:true});addEventListener('resize',queuePage);addEventListener('pageshow',queuePage);updatePage();callIn(location.hash);
+// Arriving at a section, or coming back from a project, starts right there. scenes.js calls this once the page has its full height.
+const root=document.documentElement,back=['back_forward','reload'].includes(performance.getEntriesByType('navigation')[0]?.type);let place=null;try{place=JSON.parse(sessionStorage.place||'null')}catch{}
+function land(){
+ if(!root.classList.contains('landing'))return;
+ if(back&&place){if(place.berth!==berth)sail(place.berth-berth);scrollTo({top:place.y,behavior:'instant'})}else{callIn(location.hash);let to=null;try{to=document.querySelector(location.hash)}catch{}to?.scrollIntoView({behavior:'instant'})}
+ updatePage();
+}
+addEventListener('load',()=>{land();const t0=performance.now();(function wait(){if(window.scenes&&!scenes.settled()&&performance.now()-t0<2500)return setTimeout(wait,60);root.classList.remove('landing');history.scrollRestoration='auto'})()});
+addEventListener('pagehide',()=>{try{sessionStorage.place=JSON.stringify({y:scrollY,berth})}catch{}});
 const seen=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');seen.unobserve(e.target)}}),{threshold:.35});
 document.querySelectorAll('.metro,.skills h2,.hobbies h2,.contact-copy').forEach(el=>seen.observe(el));
-
-// Split-flap board: real text stays in the list for assistive tech; the flaps are decoration.
-const FLAPS=' ABCDEFGHIJKLMNOPQRSTUVWXYZ#&.';
-const rows=[...document.querySelectorAll('.board-group')].flatMap(group=>{
- const items=[...group.querySelectorAll('li')],width=Math.max(...items.map(li=>li.textContent.length));group.style.setProperty('--cells',width);
- return items.map((li,row)=>{
-  const word=li.textContent.toUpperCase().padEnd(width);li.innerHTML=`<span class="sr-only">${li.innerHTML}</span>`;return flapRow(li,word,row);
- });
-});
-function flapRow(el,word,row){
- const flaps=document.createElement('span');flaps.className='flaps';flaps.setAttribute('aria-hidden','true');
- flaps.innerHTML=[...word].map(()=>'<span class="flap"><b class="top"> </b><b class="bottom"> </b><b class="leaf"> </b></span>').join('');el.append(flaps);
- return{el,word,row,cells:[...flaps.children].map(c=>({top:c.children[0],bottom:c.children[1],leaf:c.children[2],now:' ',busy:false}))};
-}
-const nap=t=>new Promise(r=>setTimeout(r,t));
-async function flip(cell,next){
- const {top,bottom,leaf,now}=cell;
- leaf.className='leaf front';leaf.textContent=now;top.textContent=next;
- await leaf.animate([{transform:'rotateX(0)'},{transform:'rotateX(-90deg)'}],{duration:45,easing:'ease-in'}).finished;
- leaf.className='leaf back';leaf.textContent=next;
- await leaf.animate([{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}],{duration:55,easing:'ease-out'}).finished;
- bottom.textContent=next;leaf.className='leaf';cell.now=next;
-}
-function setRow(r,turns){r.cells.forEach(async(cell,i)=>{
- const target=cell.want=r.word[i];if(reduced.matches){cell.top.textContent=cell.bottom.textContent=cell.now=target;return}
- if(cell.busy)return;cell.busy=true;await nap(r.row*110+i*38);
- if(target!==' ')for(let k=0;k<turns+i%3;k++)await flip(cell,FLAPS[1+Math.floor(Math.random()*26)]);
- while(cell.now!==cell.want)await flip(cell,cell.want);cell.busy=false;
-})}
-const boardSeen=new IntersectionObserver(([e])=>{if(e.isIntersecting){boardSeen.disconnect();rows.forEach(r=>setRow(r,5))}},{threshold:.25});if(boardTilt)boardSeen.observe(boardTilt.firstElementChild);
-rows.forEach(r=>r.el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!reduced.matches)setRow({...r,row:0},1)}));
+// scenes.js decides whether there is 3D; only then can you step aboard, and Contact waits for the walk to end.
+addEventListener('load',()=>{if(!walk.classList.contains('open'))return;seen.unobserve(document.querySelector('.contact-copy'));document.querySelectorAll('.project-open').forEach(a=>{a.textContent='Step aboard'})});
+// A long way along the page, links dissolve instead of racing through everything in between.
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]:not(.thing)'),hash=a?.getAttribute('href');if(!a||hash.length<2||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||reduced.matches||!document.startViewTransition)return;const to=document.querySelector(hash);if(!to||Math.abs(to.getBoundingClientRect().top)<innerHeight*1.6)return;e.preventDefault();document.startViewTransition(()=>{to.scrollIntoView({behavior:'instant'});history.pushState(null,'',hash);updatePage()})});
 
 // Navigation follows reading position; hover previews the destination.
 const mainNav=document.querySelector('.standard-nav nav');
@@ -148,7 +189,7 @@ if(mainNav){
  const track=document.createElement('span');track.className='nav-track';track.setAttribute('aria-hidden','true');mainNav.append(track);
  let activeLink=null,navFrame=0;
  function moveTrack(link){mainNav.style.setProperty('--nav-visible',link?'1':'0');if(link){mainNav.style.setProperty('--nav-left',`${link.offsetLeft}px`);mainNav.style.setProperty('--nav-width',`${link.offsetWidth}px`)}}
- function updateNav(){navFrame=0;activeLink=links.find(link=>{const section=document.querySelector(link.hash);if(!section)return false;const r=section.getBoundingClientRect();return r.top<=innerHeight*.45&&r.bottom>innerHeight*.45})||null;links.forEach(link=>{if(link===activeLink)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});moveTrack(activeLink)}
+ function updateNav(){navFrame=0;activeLink=links.find(link=>{const section=document.querySelector(link.hash);if(!section||walk.style.visibility==='hidden'&&walk.contains(section))return false;const r=section.getBoundingClientRect();return r.top<=innerHeight*.45&&r.bottom>innerHeight*.45})||null;links.forEach(link=>{if(link===activeLink)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});moveTrack(activeLink)}
  links.forEach(link=>{link.addEventListener('pointerenter',()=>moveTrack(link));link.addEventListener('focus',()=>moveTrack(link));link.addEventListener('blur',()=>moveTrack(activeLink))});mainNav.addEventListener('pointerleave',()=>moveTrack(activeLink));
  const queueNav=()=>{if(!navFrame)navFrame=requestAnimationFrame(updateNav)};addEventListener('scroll',queueNav,{passive:true});addEventListener('resize',queueNav);addEventListener('pageshow',queueNav);document.fonts.ready.then(queueNav);updateNav();
 }

@@ -259,7 +259,10 @@ section[tabindex="-1"]{outline:0}
 @media (max-width:700px){.thing span{font-size:14px;padding:9px 14px 10px}}
 @media (prefers-reduced-motion:reduce){.thing span,.desk canvas{transition:none}}
 .no-3d .desk{background:var(--cobalt) url(assets/still-desk.webp) 50% 100%/cover no-repeat}
-@media (max-aspect-ratio:3/4){.is-live .thing[data-thing=flaps] span{top:100%;transform:translate(-50%,-45%)}.is-live .thing[data-thing=flaps]:is(:hover,:focus-visible) span{transform:translate(-50%,-25%) scale(1.06)}}
+@media (max-aspect-ratio:21/20){.is-live .thing[data-thing=flaps] span{top:100%;transform:translate(-50%,-45%)}.is-live .thing[data-thing=flaps]:is(:hover,:focus-visible) span{transform:translate(-50%,-25%) scale(1.06)}}
 ::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:into .65s cubic-bezier(.4,0,.2,1) both}
 @keyframes into{to{opacity:0;transform:scale(1.35)}}
+
+.is-live .thing[data-thing=clipboard]{z-index:2}
+@media (max-aspect-ratio:21/20){.is-live .thing[data-thing=sketchbook] span{top:78%}.is-live .thing[data-thing=letter] span{top:100%;transform:translate(-50%,-60%)}}
